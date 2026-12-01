@@ -11,7 +11,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import TeamBanner from '../components/TeamBanner.astro';
 import { eventsHref } from '../lib/events/paths';
 import { faqPageJsonLd } from '../lib/faq';
-import { PAGE_SEO, SITE_NAME } from '../lib/seo';
+import { HOME_UPDATED, PAGE_SEO, SITE_NAME } from '../lib/seo';
 import '../styles/global.css';
 
 const homeSeo = PAGE_SEO.home;
@@ -50,6 +50,7 @@ const homeFaq = [
 		answer: [
 			'Yes, you can start for free, with your own profile and chat with your connections. Plus and Premium add more. Check the plans in the app.',
 		],
+		link: { href: '/app/faq/', label: 'More questions about the app →' },
 	},
 	{
 		question: 'Who is Buzbo for?',
@@ -66,8 +67,19 @@ const homeFaq = [
 		answer: [
 			'The Buzbo app is in the Netherlands for now. In London, we already run Buzbo events. Join the London waitlist to hear about them first.',
 		],
+		link: { href: 'https://london.buzbo.com/#signup', label: 'Join the London waitlist →' },
 	},
 ];
+const pageJsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'WebPage',
+	name: homeSeo.title,
+	url: new URL('/', origin).href,
+	description: homeSeo.description,
+	dateModified: HOME_UPDATED,
+	isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: new URL('/', origin).href },
+	about: { '@type': 'Organization', name: SITE_NAME },
+};
 const faqJsonLd = faqPageJsonLd(
 	homeFaq.map(({ question, answer }) => ({ question, answer: answer.join('\n\n') })),
 );
@@ -89,7 +101,7 @@ const eventsLink = { href: eventsHref() };
 			description={homeSeo.description}
 			keywords={homeSeo.keywords}
 			image={homeSeo.image}
-			jsonLd={[jsonLd, faqJsonLd]}
+			jsonLd={[jsonLd, pageJsonLd, faqJsonLd]}
 		/>
 		<script is:inline>
 			document.documentElement.classList.add('js');
@@ -98,6 +110,8 @@ const eventsLink = { href: eventsHref() };
 	<body class="font-sans antialiased">
 			<div class="bg-primary-beige">
 				<SiteHeader home />
+
+				<main>
 
 				<div class="relative isolate overflow-x-clip pt-14 min-h-screen">
 					<img src="/hero-bg.png" alt="" aria-hidden="true" class="absolute inset-0 -z-20 size-full object-cover" />
@@ -131,6 +145,7 @@ const eventsLink = { href: eventsHref() };
 								<div class="mt-6 space-y-4 text-base/7 text-gray-800">
 									<p>A list of jobs and bullet points only tells part of the story.</p>
 									<p>On Buzbo you show what makes you, you: your skills, your interests, what you're proud of and how you work with others. Then we match you with people worth knowing, whether that's a client, a partner, a mentor or your next role. And you talk to them directly.</p>
+									<p><a href="/blog/why-showing-who-you-really-are-helps-you-get-hired" class="font-semibold text-primary-crimson underline underline-offset-4">Why showing who you really are helps you get hired →</a></p>
 								</div>
 							</div>
 							<div class="flex justify-center lg:justify-end">
@@ -178,6 +193,7 @@ const eventsLink = { href: eventsHref() };
 								<div class="mt-6 space-y-4 text-base/7 text-gray-800">
 									<p>The right people for your team are rarely the ones reading your vacancy.</p>
 									<p>Buzbo helps founders, managers and teams get to know people before they step into the room: what drives them, how they work and what they bring. So when you meet, you already know there's a fit.</p>
+									<p><a href="/blog/how-to-find-good-employees-without-a-vacancy" class="font-semibold text-primary-crimson underline underline-offset-4">How to find good employees without a vacancy →</a></p>
 								</div>
 							</div>
 						</div>
@@ -193,9 +209,9 @@ const eventsLink = { href: eventsHref() };
 
 						<!-- Stat -->
 						<div class="mx-auto max-w-3xl pb-24 pt-24 text-center sm:pb-32 sm:pt-32">
-							<h3 class="text-pretty text-3xl tracking-tight sm:text-4xl">
+							<h2 class="text-pretty text-3xl tracking-tight sm:text-4xl">
 								<span class="font-sans font-extrabold text-primary-crimson">You're not the only one </span><span class="font-serif italic text-primary-crimson">done with the CV game</span>
-							</h3>
+							</h2>
 							<p class="mt-6 text-7xl font-extrabold tracking-tight text-primary-crimson sm:text-8xl">2000 +</p>
 							<p class="mt-4 text-base/7 text-gray-700">members are already in the Buzbo community.<br />From first jobs to founders.</p>
 						</div>
@@ -245,23 +261,27 @@ const eventsLink = { href: eventsHref() };
 							</div>
 
 							<!-- FAQ accordion -->
+							<h2 id="faq-heading" class="sr-only">Frequently asked questions</h2>
 							<div class="mx-auto mt-20 max-w-3xl space-y-4">
-								{homeFaq.map(({ question, answer }, index) => (
+								{homeFaq.map(({ question, answer, link }, index) => (
 									<details class="group rounded-2xl bg-white ring-1 ring-line px-6 py-5" open={index === 0}>
 										<summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-gray-900">
-											{question}
+											<h3 class="text-base font-semibold">{question}</h3>
 											<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" class="size-5 shrink-0 text-gray-600 transition group-open:rotate-180">
 												<path d="M6 8l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
 											</svg>
 										</summary>
 										<div class="mt-4 space-y-3 text-base/7 text-gray-700">
 											{answer.map((paragraph) => <p>{paragraph}</p>)}
+											{link && <p><a href={link.href} class="font-semibold text-primary-crimson underline underline-offset-4">{link.label}</a></p>}
 										</div>
 									</details>
 								))}
 							</div>
 						</div>
 					</section>
+
+				</main>
 
 				<SiteFooter />
 			</div>

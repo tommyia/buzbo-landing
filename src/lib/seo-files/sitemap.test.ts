@@ -11,7 +11,7 @@ describe('buildSitemap', () => {
       events: [{ slug: 'arnhem' }],
     });
     assert.match(xml, /^<\?xml version="1.0" encoding="UTF-8"\?>/);
-    for (const path of ['/', '/blog', '/events', '/app/faq', '/app/pp', '/app/tnc', '/app/child-safety']) {
+    for (const path of ['/', '/blog', '/events', '/app/faq/', '/app/pp/', '/app/tnc/', '/app/child-safety/']) {
       assert.ok(xml.includes(`<loc>${ORIGIN}${path}</loc>`), path);
     }
     assert.ok(xml.includes(`<loc>${ORIGIN}/blog/first-post</loc><lastmod>2026-10-20</lastmod>`));

@@ -1,0 +1,28 @@
+# Buzbo
+
+> Buzbo connects professionals and the companies that hire them on who they are: their values, their drive and how they work. People meet in the Buzbo app and at Buzbo events.
+
+The best opportunities don't get posted. They happen between people. Buzbo matches people on personality, values, drive and intent, and shows them why they match.
+
+- The Buzbo app is live in the Netherlands, on iOS and Android. It is free to start: your own profile and chat with your connections. Plus and Premium add more.
+- Buzbo events run in the Netherlands and in London. Before an event you fill in a short survey, Buzbo matches you with three people who fit, and their names are on your name tag.
+- Buzbo is for professionals who want to be seen for more than their job history, and for founders and managers who hire for fit.
+- The app is not yet available in London. The London waitlist hears about new London events first and is first in line when the app arrives.
+
+## Pages
+
+- [Home](https://buzbo.com/): what Buzbo is, for professionals and for businesses
+- [Events](https://buzbo.com/events): upcoming Buzbo events and tickets
+- [Blog](https://buzbo.com/blog): articles on careers, hiring and networking
+- [FAQ](https://buzbo.com/app/faq/): common questions about the Buzbo app
+- [London](https://london.buzbo.com/): Buzbo events in London and the London waitlist
+
+## Get the app
+
+- [App Store](https://apps.apple.com/nl/app/buzbo/id6791552258)
+- [Google Play](https://play.google.com/store/apps/details?id=com.buzbo.app)
+
+## Policies
+
+- [Privacy Policy](https://buzbo.com/app/pp/)
+- [Terms and Conditions](https://buzbo.com/app/tnc/)

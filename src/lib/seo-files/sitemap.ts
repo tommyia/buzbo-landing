@@ -1,8 +1,12 @@
 // The text of /sitemap.xml and /robots.txt. Pure, so it can be tested without the Workers
 // runtime; the routes in src/pages read the rows and the origin and hand them in here.
 
+import { HOME_UPDATED } from '../seo.ts';
+
 /** Pages that always exist. Blog posts and events are added from the database. */
-const FIXED_PATHS = ['/', '/blog', '/app/faq', '/app/pp', '/app/tnc', '/app/child-safety'];
+// The /app pages are built ahead of time and served at their trailing-slash address; without
+// the slash they answer with a redirect, which a sitemap should not list.
+const FIXED_PATHS = ['/', '/blog', '/app/faq/', '/app/pp/', '/app/tnc/', '/app/child-safety/'];
 
 export interface SitemapArticle {
   slug: string;
@@ -32,7 +36,7 @@ function url(loc: string, lastmod?: string | null): string {
 export function buildSitemap(origin: string, rows: SitemapRows): string {
   const paths = rows.events ? [...FIXED_PATHS, '/events'] : FIXED_PATHS;
   const urls = [
-    ...paths.map((path) => url(`${origin}${path}`)),
+    ...paths.map((path) => url(`${origin}${path}`, path === '/' ? HOME_UPDATED : null)),
     ...rows.articles.map((a) => url(`${origin}/blog/${encodeURIComponent(a.slug)}`, a.updated_at ?? a.published_at)),
     ...(rows.events ?? []).map((e) => url(`${origin}/events/${encodeURIComponent(e.slug)}`)),
   ];

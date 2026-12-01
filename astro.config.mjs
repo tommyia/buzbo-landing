@@ -9,6 +9,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // https://astro.build/config
 export default defineConfig({
+  // Pages built ahead of time (the home page, /app/*) take their absolute URLs from this:
+  // without it their canonical, og:url and JSON-LD said http://localhost:4321 (2026-12-01).
+  // Pages rendered per request still use the address they were asked for.
+  site: 'https://buzbo.com',
   adapter: cloudflare(),
   // Built assets live under /assets/ instead of the default /_astro/.
   build: { assets: 'assets' },

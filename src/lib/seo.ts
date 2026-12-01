@@ -3,11 +3,16 @@ export const SITE_NAME = 'Buzbo';
 export const DEFAULT_KEYWORDS =
 	'Buzbo, professional networking, skills-based networking, hiring, career, CV, job search, Netherlands, waitlist, professional community';
 
+/** When the home page's copy last changed. Bump it with a copy change: it is the page's
+ *  dateModified (JSON-LD) and its lastmod in /sitemap.xml, which search and AI crawlers
+ *  read as freshness. */
+export const HOME_UPDATED = '2026-12-01';
+
 export const PAGE_SEO = {
 	home: {
-		title: 'Buzbo — Showcase who you really are',
+		title: 'Buzbo: the best opportunities happen between people',
 		description:
-			"Buzbo is a skills-based networking platform that shows who you really are — your skills, interests, and the work you're proud of. Join the waitlist.",
+			'Buzbo connects professionals and the companies that hire them on who they are: their values, drive and how they work. In the app and at Buzbo events.',
 		keywords: DEFAULT_KEYWORDS,
 		image: '/hero-bg.png',
 	},

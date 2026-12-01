@@ -36,41 +36,35 @@ const homeFaq = [
 	{
 		question: 'What is Buzbo?',
 		answer: [
-			'Buzbo is a platform that helps professionals and business managers discover new business people and new opportunities.',
-			"Build a profile that reflects who you are, share what drives you and connect with people who can help shape your next step — whether that's a new role, a new client, a new hire or a new idea.",
+			'Buzbo connects professionals and business managers on who they are, not just their CV, in the Buzbo app and at Buzbo events.',
 		],
 	},
 	{
-		question: 'How does the matching work?',
+		question: 'How does matching work?',
 		answer: [
-			'Create your profile by sharing your interests, skills, ambitions and the things that matter to you.',
-			"Every week, Buzbo introduces you to people who align with your goals, your way of working and what you're currently focused on.",
-			"Whether you're looking for your next challenge, growing a business or expanding your network, Buzbo helps the right people find each other.",
+			"You build your profile and answer questions about what drives you and what you're looking for. Buzbo matches you on personality, values, drive and intent, and shows you why you match.",
 		],
 	},
 	{
-		question: 'Is it free?',
+		question: 'Is Buzbo free?',
 		answer: [
-			'Yes! Buzbo is free to download and use with our freemium plan, which includes all the core features you need to get started.',
-			"For users who want additional features, enhanced profile customisation and more match opportunities, we'll offer a premium version.",
-			'Our Buzbo events are available for a small fee, giving people the opportunity to connect through curated networking experiences.',
+			'Yes, you can start for free, with your own profile and chat with your connections. Plus and Premium add more. Check the plans in the app.',
 		],
 	},
 	{
-		question: 'Who is it for?',
+		question: 'Who is Buzbo for?',
 		answer: [
-			"Buzbo is for professionals who want to be seen for who they are, not just their job history — and for businesses who want to hire people that are the right fit, not just the right paper. Whether you're looking for your next role or your next hire, Buzbo shows the person behind the profile.",
+			'Professionals who want to be seen for more than their job history, and founders and managers who hire for fit.',
 		],
 	},
 	{
-		question: 'When does it launch?',
-		answer: ['Buzbo launches on 1 October 2026.', 'Download the app and be part of the Buzbo community from day one.'],
+		question: 'Is the Buzbo app live?',
+		answer: ['Yes, the Buzbo app is live in the Netherlands.'],
 	},
 	{
-		question: 'Is it available outside the Netherlands?',
+		question: 'Is Buzbo available outside the Netherlands?',
 		answer: [
-			'Buzbo is being built in the Netherlands and will launch there first, but our vision is much bigger than that.',
-			'As we grow, we plan to expand internationally, making it easier for people around the world to build meaningful professional connections.',
+			'The Buzbo app is in the Netherlands for now. In London, we already run Buzbo events. Join the London waitlist to hear about them first.',
 		],
 	},
 ];
@@ -109,9 +103,10 @@ const eventsLink = { href: eventsHref() };
 					<img src="/hero-bg.png" alt="" aria-hidden="true" class="absolute inset-0 -z-20 size-full object-cover" />
 					<div class="mx-auto max-w-7xl px-6 py-24 sm:py-32 lg:flex lg:items-center lg:gap-x-12 xl:gap-x-16 lg:px-8 lg:py-40">
 						<div class="mx-auto max-w-2xl lg:mx-0 lg:w-1/2 lg:flex-none">
-							<h1 class="mt-10 text-pretty text-5xl font-extrabold tracking-tight text-primary-beige sm:text-7xl font-sans">Showcase who you <span class="italic font-normal font-serif">really are.</span></h1>
-							<p class="mt-8 text-pretty text-lg font-normal text-primary-beige sm:text-xl/8">Your CV says what you've done. It doesn't say who you are. Buzbo is a networking platform that lets you show what actually matters: your skills, what you're into, the work you're proud of. Companies looking for real fit find you here, not just people who tick boxes. Download the app and start building your profile today.</p>
+							<h1 class="mt-10 text-pretty text-5xl font-extrabold tracking-tight text-primary-beige sm:text-7xl font-sans">The best opportunities don't get posted. <span class="italic font-normal font-serif">They happen between people.</span></h1>
+							<p class="mt-8 text-pretty text-lg font-normal text-primary-beige sm:text-xl/8">Buzbo connects professionals and the companies that hire them on who they are: their values, their drive and how they work. Meet the right people in the Buzbo app and at our Buzbo events.</p>
 							<StoreBadges class="mt-10" />
+							<a {...eventsLink} class="mt-6 inline-flex rounded-full px-7 py-3 text-base font-semibold text-primary-beige ring-2 ring-primary-beige transition hover:bg-primary-beige hover:text-primary-crimson">See upcoming Buzbo events →</a>
 						</div>
 					</div>
 					<a href="#learn-more" class="absolute inset-x-0 bottom-20 z-10 mx-auto hidden w-fit flex-col items-center gap-2 text-primary-beige lg:flex">
@@ -131,11 +126,11 @@ const eventsLink = { href: eventsHref() };
 							<div class="lg:max-w-lg">
 								<span class="inline-flex rounded-full bg-step-card px-3 py-1 text-sm font-semibold text-primary-crimson">For professionals</span>
 								<h3 class="mt-6 text-pretty text-4xl tracking-tight text-primary-crimson sm:text-5xl">
-									<span class="font-serif italic">Your story</span><span class="font-sans font-extrabold">, not your job history</span>
+									<span class="font-serif italic">Your story</span><span class="font-sans font-extrabold"> opens doors your CV can't</span>
 								</h3>
 								<div class="mt-6 space-y-4 text-base/7 text-gray-800">
 									<p>A list of jobs and bullet points only tells part of the story.</p>
-									<p>On Buzbo you add what actually makes you, you: your skills, your interests, the stuff you're genuinely proud of, how you work with other people. Then we match you with people worth knowing, and you talk to them directly. No more sending your CV into a black hole and hoping.</p>
+									<p>On Buzbo you show what makes you, you: your skills, your interests, what you're proud of and how you work with others. Then we match you with people worth knowing, whether that's a client, a partner, a mentor or your next role. And you talk to them directly.</p>
 								</div>
 							</div>
 							<div class="flex justify-center lg:justify-end">
@@ -178,11 +173,11 @@ const eventsLink = { href: eventsHref() };
 							<div class="order-1 lg:order-2 lg:ml-auto lg:max-w-lg">
 								<span class="inline-flex rounded-full bg-step-card px-3 py-1 text-sm font-semibold text-primary-crimson">For businesses</span>
 								<h3 class="mt-6 text-pretty text-4xl tracking-tight text-primary-crimson sm:text-5xl">
-									<span class="font-serif italic">Hire the person</span><span class="font-sans font-extrabold">, not the paper</span>
+									<span class="font-serif italic">Meet the person</span><span class="font-sans font-extrabold">, not the paper</span>
 								</h3>
 								<div class="mt-6 space-y-4 text-base/7 text-gray-800">
-									<p>You've hired someone who looked great on paper and turned out to be a completely different person in the role. Everyone has.</p>
-									<p>Buzbo helps founders, managers and teams get to know the person before they ever step into the room — what drives them, how they work, and what they bring to the table. So when you do sit down together, you already know they're a fit.</p>
+									<p>The right people for your team are rarely the ones reading your vacancy.</p>
+									<p>Buzbo helps founders, managers and teams get to know people before they step into the room: what drives them, how they work and what they bring. So when you meet, you already know there's a fit.</p>
 								</div>
 							</div>
 						</div>
@@ -234,8 +229,8 @@ const eventsLink = { href: eventsHref() };
 							<!-- Community intro -->
 							<div class="mx-auto max-w-2xl text-center">
 								<span class="inline-flex rounded-full bg-step-card px-3 py-1 text-sm font-semibold text-primary-crimson">meet the community</span>
-								<h2 id="community-faq-heading" class="mt-6 text-4xl font-extrabold tracking-tight text-primary-crimson sm:text-5xl font-sans">Buzbo happens in real life</h2>
-								<p class="mt-6 text-base/7 text-gray-800">Buzbo isn't just a platform — it's a community that shows up in person. Real conversations, real connections, real energy. From meetups to events, this is where ambition meets opportunity face-to-face. Follow along, show up, and be part of it from day one.</p>
+								<h2 id="community-faq-heading" class="mt-6 text-4xl font-extrabold tracking-tight text-primary-crimson sm:text-5xl font-sans">Buzbo events: no small talk, just the right people</h2>
+								<p class="mt-6 text-base/7 text-gray-800">Before the evening, you fill in a short survey. We match you with three people who fit, and their names are on your name tag. After that, the evening is yours.</p>
 							</div>
 
 							<!-- Photo + events card -->
@@ -245,7 +240,7 @@ const eventsLink = { href: eventsHref() };
 								</div>
 								<div class="flex flex-col items-center justify-center gap-8 rounded-[2rem] bg-step-card px-8 py-12 text-center">
 									<p class="font-serif text-2xl italic text-gray-900">Join events, meet people, and be part of something that's actually being built.</p>
-									<a {...eventsLink} class="inline-flex rounded-full px-7 py-3 text-base font-semibold text-primary-crimson ring-2 ring-primary-crimson transition hover:bg-primary-crimson hover:text-white">See upcoming events →</a>
+									<a {...eventsLink} class="inline-flex rounded-full px-7 py-3 text-base font-semibold text-primary-crimson ring-2 ring-primary-crimson transition hover:bg-primary-crimson hover:text-white">See upcoming Buzbo events →</a>
 								</div>
 							</div>
 

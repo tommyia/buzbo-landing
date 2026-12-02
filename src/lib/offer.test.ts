@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { fetchOffer, formatMoney, offerPerks, PREVIEW_TOKEN, type OfferView } from './offer.ts';
+import { fetchOffer, formatMoney, OFFER_TESTIMONIALS, offerPerks, PREVIEW_TOKEN, type OfferView } from './offer.ts';
 
 const VIEW: OfferView = {
   state: 'open',
@@ -77,5 +77,11 @@ describe('offerPerks', () => {
     assert.equal(result.offer.tierName, 'Premium');
     assert.equal(result.offer.offerPriceCents, 1999);
     assert.equal(result.offer.fullPriceCents, 3899);
+  });
+});
+
+describe('testimonials', () => {
+  it('no made-up testimonial reaches a live offer', () => {
+    assert.ok(OFFER_TESTIMONIALS.every((t) => !/sample/i.test(t.name)));
   });
 });

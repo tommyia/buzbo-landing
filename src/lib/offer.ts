@@ -89,3 +89,24 @@ export function offerPerks(tierName: string): string[] {
       ]
     : ['See more people every day, beyond the free 10', 'Go back to someone you skipped'];
 }
+
+export interface Testimonial {
+  quote: string;
+  name: string;
+  role: string;
+  city: string;
+}
+
+/**
+ * Real members' words for the offer page, each with their permission. Empty
+ * hides the section: made-up reviews must never reach a live offer (EU unfair
+ * commercial practices rules). Add here once the team has real ones.
+ */
+export const OFFER_TESTIMONIALS: Testimonial[] = [];
+
+/** For /offer/preview only, shown labelled as samples (owner, 2026-12-02). */
+export const SAMPLE_TESTIMONIALS: Testimonial[] = [
+  { quote: 'I met my co-founder at a Buzbo event two weeks after joining.', name: 'Sample member', role: 'Founder', city: 'Rotterdam' },
+  { quote: 'Travel mode lined up three coffees before I even landed in Amsterdam.', name: 'Sample member', role: 'Product designer', city: 'Utrecht' },
+  { quote: 'Seeing who wants to connect saves me so much time.', name: 'Sample member', role: 'Recruiter', city: 'The Hague' },
+];

@@ -24,7 +24,29 @@ export type OfferResult = { kind: 'found'; offer: OfferView } | { kind: 'unknown
 /** The shape buzbo-be hands out (migration 101). Anything else is not sent. */
 export const OFFER_TOKEN = /^[0-9a-f]{32}$/;
 
+/**
+ * buzbo.com/offer/preview: the page with a sample offer (programme B's prices)
+ * for the team to look at (owner, 2026-12-02). No real code, no tracking.
+ */
+export const PREVIEW_TOKEN = 'preview';
+export const PREVIEW_OFFER: OfferView = {
+  state: 'open',
+  firstName: 'Alex',
+  tierName: 'Plus',
+  offerPriceCents: 1999,
+  fullPriceCents: 2899,
+  savingCents: 2700,
+  percentOff: 31,
+  currency: 'EUR',
+  periods: 3,
+  billingPeriod: 'month',
+  lastValidDay: '23 December 2026',
+  code: 'SAMPLECODE',
+  redeemUrl: null,
+};
+
 export async function fetchOffer(api: string, token: string, fetchImpl: typeof fetch = fetch): Promise<OfferResult> {
+  if (token === PREVIEW_TOKEN) return { kind: 'found', offer: PREVIEW_OFFER };
   if (!OFFER_TOKEN.test(token)) return { kind: 'unknown' };
   try {
     const response = await fetchImpl(`${api}/api/offers/page/${token}`);

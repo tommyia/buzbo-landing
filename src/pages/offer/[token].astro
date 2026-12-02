@@ -2,7 +2,7 @@
 import BlogLayout from '../../layouts/BlogLayout.astro';
 import { checkoutApiUrl } from '../../lib/events/paths';
 import { CANCEL_ICON, PERSONAL_ICON, perkIcon } from '../../lib/offer-icons';
-import { CONSENT_TEXT, fetchOffer, formatMoney, grantedDay, OFFER_TESTIMONIALS, offerPerks, PREVIEW_TOKEN, readPayment, SAMPLE_TESTIMONIALS } from '../../lib/offer';
+import { CONSENT_TEXT, fetchOffer, formatMoney, grantedDay, LOAD_FAILED_NOTE, OFFER_TESTIMONIALS, offerEndedNote, offerPerks, PREVIEW_TOKEN, readPayment, SAMPLE_TESTIMONIALS } from '../../lib/offer';
 import { nextRefresh } from '../../lib/events/order';
 
 export const prerender = false;
@@ -58,7 +58,7 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 		{!offer ? (
 			<section class="rounded-2xl bg-white px-6 py-8 text-center ring-1 ring-line" aria-live="polite">
 				<p class="font-semibold text-ink">We could not load your offer just now.</p>
-				<p class="mt-2 text-sm text-muted">Please try again in a minute. Your code is also in the email we sent you.</p>
+				<p class="mt-2 text-sm text-muted">{LOAD_FAILED_NOTE}</p>
 			</section>
 		) : paidUntil ? (
 			<section class="mx-auto max-w-md rounded-2xl bg-white px-6 py-8 text-center ring-1 ring-line" aria-live="polite">
@@ -71,7 +71,7 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 			<section class="rounded-2xl bg-white px-6 py-8 text-center ring-1 ring-line">
 				<p class="text-xs font-semibold uppercase tracking-wide text-primary-crimson">Your personal offer</p>
 				<h1 class="mt-3 font-sans text-2xl font-extrabold tracking-tight text-burgundy">This offer has ended</h1>
-				<p class="mt-3 text-sm text-muted">The code worked until {offer.lastValidDay}. Buzbo stays free to use, and you can still see the plans in the app under Your membership.</p>
+				<p class="mt-3 text-sm text-muted">{offerEndedNote(isWeb, offer.lastValidDay)}</p>
 			</section>
 		) : waiting ? (
 			<section class="mx-auto max-w-md rounded-2xl bg-white px-6 py-8 text-center ring-1 ring-line" aria-live="polite">

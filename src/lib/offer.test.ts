@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
 import { perkIcon } from './offer-icons.ts';
-import { fetchOffer, formatMoney, grantedDay, offerPaymentOptions, readPayment, startCheckout, OFFER_TESTIMONIALS, offerPerks, PREVIEW_TOKEN, type OfferView } from './offer.ts';
+import { fetchOffer, formatMoney, grantedDay, offerEndedNote, LOAD_FAILED_NOTE, offerPaymentOptions, readPayment, startCheckout, OFFER_TESTIMONIALS, offerPerks, PREVIEW_TOKEN, type OfferView } from './offer.ts';
 
 const VIEW: OfferView = {
   state: 'open',
@@ -175,5 +175,20 @@ describe('offerPaymentOptions and grantedDay', () => {
   it('names the day in Amsterdam time', () => {
     assert.equal(grantedDay('2027-03-15T10:00:00.000Z'), '15 March 2027');
     assert.equal(grantedDay('2027-03-15T23:30:00.000Z'), '16 March 2027');
+  });
+});
+
+describe('offer page copy (2026-12-02)', () => {
+  it('a web offer ended without mentioning a code', () => {
+    const note = offerEndedNote(true, '15 March 2027');
+    assert.match(note, /^This offer ended on 15 March 2027\. /);
+    assert.ok(!/code/i.test(note));
+  });
+  it('an iOS offer ended keeps the code wording', () => {
+    assert.match(offerEndedNote(false, '15 March 2027'), /^The code worked until 15 March 2027\. Buzbo stays free to use/);
+  });
+  it('the could-not-load note fits both platforms', () => {
+    assert.equal(LOAD_FAILED_NOTE, 'Please try again in a minute. Your offer link is in the email we sent you.');
+    assert.ok(!/code/i.test(LOAD_FAILED_NOTE));
   });
 });

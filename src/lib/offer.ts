@@ -209,3 +209,13 @@ export function offerPaymentOptions(answer: CheckoutAnswer, here: string): Recor
 
 /** The consent line stored with the payment; buzbo-be keeps this exact wording. */
 export const CONSENT_TEXT = 'I want Premium to start now and understand I lose my 14-day right to withdraw once it does.';
+
+const AFTER_END = 'Buzbo stays free to use, and you can still see the plans in the app under Your membership.';
+
+/** The ended state's note. A web buyer never had a code, so a web offer does not mention one. */
+export function offerEndedNote(isWeb: boolean, lastValidDay: string): string {
+  return isWeb ? `This offer ended on ${lastValidDay}. ${AFTER_END}` : `The code worked until ${lastValidDay}. ${AFTER_END}`;
+}
+
+/** The could-not-load state has no offer to tell web from iOS, so its note fits both. */
+export const LOAD_FAILED_NOTE = 'Please try again in a minute. Your offer link is in the email we sent you.';

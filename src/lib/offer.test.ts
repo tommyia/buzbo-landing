@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
 import { perkIcon } from './offer-icons.ts';
-import { fetchOffer, formatMoney, OFFER_TESTIMONIALS, offerPerks, PREVIEW_TOKEN, type OfferView } from './offer.ts';
+import { fetchOffer, formatMoney, grantedDay, offerPaymentOptions, readPayment, startCheckout, OFFER_TESTIMONIALS, offerPerks, PREVIEW_TOKEN, type OfferView } from './offer.ts';
 
 const VIEW: OfferView = {
   state: 'open',
@@ -18,6 +18,8 @@ const VIEW: OfferView = {
   lastValidDay: '22 December 2026',
   code: 'AB12CD34',
   redeemUrl: 'https://apps.apple.com/redeem?ctx=offercodes&id=6791552258&code=AB12CD34',
+  platform: 'ios',
+  amountCents: null,
 };
 const TOKEN = 'a'.repeat(32);
 
@@ -93,5 +95,73 @@ describe('perk icons', () => {
     assert.ok(premium.every(Boolean));
     assert.equal(new Set(premium).size, premium.length);
     assert.ok(offerPerks('Plus').every((p) => perkIcon(p)));
+  });
+});
+
+describe('startCheckout', () => {
+  const SECRET = { intent_id: 'int_1', client_secret: 'cs_1', currency: 'EUR', env: 'demo' };
+  it('posts the consent and maps the answer', async () => {
+    let seen: { url: string; init?: RequestInit } | null = null;
+    const spy = (async (url: string, init?: RequestInit) => {
+      seen = { url, init };
+      return new Response(JSON.stringify({ data: SECRET }), { status: 200 });
+    }) as unknown as typeof fetch;
+    assert.deepEqual(await startCheckout('https://api.test', TOKEN, spy), { kind: 'ok', answer: SECRET });
+    assert.equal(seen!.url, `https://api.test/api/offers/page/${TOKEN}/checkout`);
+    assert.equal(seen!.init?.method, 'POST');
+    assert.deepEqual(JSON.parse(String(seen!.init?.body)), { consent: true });
+  });
+  it('never sends a token that is not one', async () => {
+    let called = false;
+    const spy = (async () => {
+      called = true;
+      return new Response('{}');
+    }) as unknown as typeof fetch;
+    assert.deepEqual(await startCheckout('https://api.test', '../x', spy), { kind: 'refused', code: 'unknown', message: 'This offer could not be found.' });
+    assert.equal(called, false);
+  });
+  it('hands on the refusal buzbo-be gives', async () => {
+    const body = { error: { code: 'already_premium', message: 'You already have Premium.' } };
+    assert.deepEqual(await startCheckout('https://api.test', TOKEN, answer(409, body)), {
+      kind: 'refused',
+      code: 'already_premium',
+      message: 'You already have Premium.',
+    });
+  });
+  it('an answer that is not usable is unavailable', async () => {
+    assert.deepEqual(await startCheckout('https://api.test', TOKEN, answer(503, {})), { kind: 'unavailable' });
+    assert.deepEqual(await startCheckout('https://api.test', TOKEN, answer(200, { data: { intent_id: 'x' } })), { kind: 'unavailable' });
+  });
+});
+
+describe('readPayment', () => {
+  it('maps paid with the day Premium lasts to', async () => {
+    const result = await readPayment('https://api.test', TOKEN, answer(200, { data: { status: 'paid', granted_until: '2027-03-15T10:00:00.000Z' } }));
+    assert.deepEqual(result, { kind: 'paid', grantedUntil: '2027-03-15T10:00:00.000Z' });
+  });
+  it('maps pending, failed and refunded', async () => {
+    for (const status of ['pending', 'failed', 'refunded']) {
+      assert.deepEqual(await readPayment('https://api.test', TOKEN, answer(200, { data: { status, granted_until: null } })), { kind: status });
+    }
+  });
+  it('a 404 is no payment; other failures are unavailable', async () => {
+    assert.deepEqual(await readPayment('https://api.test', TOKEN, answer(404, {})), { kind: 'none' });
+    assert.deepEqual(await readPayment('https://api.test', TOKEN, answer(500, {})), { kind: 'unavailable' });
+  });
+  it('never asks for a token that is not one', async () => {
+    assert.deepEqual(await readPayment('https://api.test', '../x'), { kind: 'none' });
+  });
+});
+
+describe('offerPaymentOptions and grantedDay', () => {
+  it('comes back to this page with ?paid=1', () => {
+    const o = offerPaymentOptions({ intent_id: 'i', client_secret: 's', currency: 'EUR', env: 'demo' }, 'https://buzbo.com/offer/x');
+    assert.equal(o.successUrl, 'https://buzbo.com/offer/x?paid=1');
+    assert.equal(o.cancelUrl, 'https://buzbo.com/offer/x');
+    assert.equal('country_code' in o, false);
+  });
+  it('names the day in Amsterdam time', () => {
+    assert.equal(grantedDay('2027-03-15T10:00:00.000Z'), '15 March 2027');
+    assert.equal(grantedDay('2027-03-15T23:30:00.000Z'), '16 March 2027');
   });
 });

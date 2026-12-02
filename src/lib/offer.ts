@@ -75,6 +75,17 @@ export function formatMoney(cents: number, currency: string, { whole = false } =
  */
 export function offerPerks(tierName: string): string[] {
   return /premium/i.test(tierName)
-    ? ['Browse without a daily limit', 'Travel mode: meet people in another city', 'Incognito: seen only by your Connections']
+    ? [
+        'Unlimited profiles every day',
+        'See who wants to connect with you',
+        'Why you match, for every profile',
+        "See who's going to an event",
+        'One free event a month',
+        'Travel mode: meet people in another city',
+        'Incognito: seen only by your Connections',
+        'Direct LinkedIn access',
+        'Backtrack: undo a skip',
+        'Filter by skills',
+      ]
     : ['See more people every day, beyond the free 10', 'Go back to someone you skipped'];
 }

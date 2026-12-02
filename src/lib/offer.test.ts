@@ -68,6 +68,7 @@ describe('offer preview', () => {
 describe('offerPerks', () => {
   it('lists Premium perks for Premium, Plus perks otherwise', () => {
     assert.match(offerPerks('Premium').join(' '), /Travel mode/);
+    assert.equal(offerPerks('Premium').length, 10);
     assert.match(offerPerks('Plus').join(' '), /someone you skipped/);
   });
   it('the preview shows a Premium offer at €19,99', async () => {

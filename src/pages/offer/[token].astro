@@ -378,7 +378,7 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 					const { payments } = await (await loadSdk()).init({ env: String(options.env), enabledElements: ['payments'] });
 					payments.redirectToCheckout(options);
 				} catch (err) {
-					errorBox.textContent = err instanceof Error ? err.message : 'Something went wrong. Nothing was charged.';
+					errorBox.textContent = err instanceof Error ? err.message : 'We could not start the payment. If a payment page opened, check your email before trying again.';
 					errorBox.hidden = false;
 					button.textContent = label;
 					button.disabled = !consent.checked;

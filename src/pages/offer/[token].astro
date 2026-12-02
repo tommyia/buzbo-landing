@@ -1,7 +1,7 @@
 ---
 import BlogLayout from '../../layouts/BlogLayout.astro';
 import { checkoutApiUrl } from '../../lib/events/paths';
-import { perkIcon } from '../../lib/offer-icons';
+import { CANCEL_ICON, PERSONAL_ICON, perkIcon } from '../../lib/offer-icons';
 import { fetchOffer, formatMoney, OFFER_TESTIMONIALS, offerPerks, PREVIEW_TOKEN, SAMPLE_TESTIMONIALS } from '../../lib/offer';
 
 export const prerender = false;
@@ -61,7 +61,7 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 						{offer.firstName ? `${offer.firstName}, get ${product} for less` : `Get ${product} for less`}
 					</h1>
 					<p class="mx-auto mt-3 max-w-lg text-ink">Everything Buzbo has, for {promo} a {per} for your first {lasts}.</p>
-					<p class="mt-4 inline-flex items-center gap-2 rounded-full bg-tint px-4 py-1.5 text-sm font-semibold text-burgundy">
+					<p class="mt-4 inline-flex items-center gap-2 rounded-full bg-beige px-4 py-1.5 text-sm font-semibold text-burgundy">
 						Code {offer.code} applied for {offer.percentOff}% off
 					</p>
 				</header>
@@ -106,13 +106,19 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 
 				{/* What we can promise: Apple handles cancelling; the code is theirs alone. */}
 				<section aria-label="Good to know" class="mx-auto mt-8 grid max-w-2xl gap-4 sm:grid-cols-2">
-					<div class="rounded-2xl bg-white p-5 ring-1 ring-line">
-						<p class="font-semibold text-ink">Cancel anytime</p>
-						<p class="mt-1 text-sm text-muted">No contract. Cancel in your Apple ID settings and keep {tier} until the end of the month you paid for.</p>
+					<div class="flex items-start gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-line">
+						<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-burgundy" aria-hidden="true" set:html={CANCEL_ICON} />
+						<div>
+							<p class="font-semibold text-ink">Cancel anytime</p>
+							<p class="mt-1 text-sm text-muted">No contract. Cancel in your Apple ID settings and keep {tier} until the end of the month you paid for.</p>
+						</div>
 					</div>
-					<div class="rounded-2xl bg-white p-5 ring-1 ring-line">
-						<p class="font-semibold text-ink">Just for you</p>
-						<p class="mt-1 text-sm text-muted">A one-time personal code, valid until {offer.lastValidDay}. {tier} starts the moment you redeem it.</p>
+					<div class="flex items-start gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-line">
+						<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-burgundy" aria-hidden="true" set:html={PERSONAL_ICON} />
+						<div>
+							<p class="font-semibold text-ink">Just for you</p>
+							<p class="mt-1 text-sm text-muted">A one-time personal code, valid until {offer.lastValidDay}. {tier} starts the moment you redeem it.</p>
+						</div>
 					</div>
 				</section>
 
@@ -123,11 +129,11 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 							const [title, detail] = perk.split(': ');
 							return (
 								<li class="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-line transition hover:shadow-md">
-									<span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-tint text-burgundy" aria-hidden="true">
+									<span class="flex shrink-0 text-burgundy" aria-hidden="true">
 										<svg
 											xmlns="http://www.w3.org/2000/svg"
-											width="22"
-											height="22"
+											width="26"
+											height="26"
 											viewBox="0 0 24 24"
 											fill="none"
 											stroke="currentColor"

@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
-import { fetchOffer, formatMoney, PREVIEW_TOKEN, type OfferView } from './offer.ts';
+import { fetchOffer, formatMoney, offerPerks, PREVIEW_TOKEN, type OfferView } from './offer.ts';
 
 const VIEW: OfferView = {
   state: 'open',
@@ -62,5 +62,19 @@ describe('offer preview', () => {
     assert.equal(called, false);
     assert.equal(result.kind, 'found');
     assert.equal(result.kind === 'found' && result.offer.code, 'SAMPLECODE');
+  });
+});
+
+describe('offerPerks', () => {
+  it('lists Premium perks for Premium, Plus perks otherwise', () => {
+    assert.match(offerPerks('Premium').join(' '), /Travel mode/);
+    assert.match(offerPerks('Plus').join(' '), /someone you skipped/);
+  });
+  it('the preview shows a Premium offer at €19,99', async () => {
+    const result = await fetchOffer('https://api.test', PREVIEW_TOKEN);
+    assert.ok(result.kind === 'found');
+    assert.equal(result.offer.tierName, 'Premium');
+    assert.equal(result.offer.offerPriceCents, 1999);
+    assert.equal(result.offer.fullPriceCents, 3899);
   });
 });

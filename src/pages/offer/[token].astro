@@ -1,7 +1,7 @@
 ---
 import BlogLayout from '../../layouts/BlogLayout.astro';
 import { checkoutApiUrl } from '../../lib/events/paths';
-import { fetchOffer, formatMoney, PREVIEW_TOKEN } from '../../lib/offer';
+import { fetchOffer, formatMoney, offerPerks, PREVIEW_TOKEN } from '../../lib/offer';
 
 export const prerender = false;
 
@@ -65,8 +65,7 @@ const open = offer?.state === 'open' && offer.code && (offer.redeemUrl || previe
 				<section aria-labelledby="plus-heading" class="mt-8">
 					<h2 id="plus-heading" class="font-semibold text-ink">What you get with {tier}</h2>
 					<ul class="mt-3 list-disc space-y-1 pl-5 text-ink">
-						<li>See more people every day, beyond the free 10</li>
-						<li>Go back to someone you skipped</li>
+						{offerPerks(tier).map((perk) => <li>{perk}</li>)}
 					</ul>
 				</section>
 

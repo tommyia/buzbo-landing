@@ -40,7 +40,7 @@ export const PREVIEW_OFFER: OfferView = {
   currency: 'EUR',
   periods: 3,
   billingPeriod: 'month',
-  lastValidDay: '23 December 2026',
+  lastValidDay: '1 January 2027',
   code: 'SAMPLECODE',
   redeemUrl: null,
 };

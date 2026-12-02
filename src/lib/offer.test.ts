@@ -1,0 +1,52 @@
+import { strict as assert } from 'node:assert';
+import { describe, it } from 'node:test';
+
+import { fetchOffer, formatMoney, type OfferView } from './offer.ts';
+
+const VIEW: OfferView = {
+  state: 'open',
+  firstName: 'Ana',
+  tierName: 'Plus',
+  offerPriceCents: 1999,
+  fullPriceCents: 2899,
+  savingCents: 2700,
+  percentOff: 31,
+  currency: 'EUR',
+  periods: 3,
+  billingPeriod: 'month',
+  lastValidDay: '22 December 2026',
+  code: 'AB12CD34',
+  redeemUrl: 'https://apps.apple.com/redeem?ctx=offercodes&id=6791552258&code=AB12CD34',
+};
+const TOKEN = 'a'.repeat(32);
+
+const answer = (status: number, body: unknown) => (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
+
+describe('formatMoney', () => {
+  it('writes euros with a comma, as the offer email does', () => {
+    assert.equal(formatMoney(1999, 'EUR'), '€19,99');
+  });
+  it('drops ,00 on a whole amount when asked', () => {
+    assert.equal(formatMoney(2700, 'EUR', { whole: true }), '€27');
+    assert.equal(formatMoney(1950, 'EUR', { whole: true }), '€19,50');
+  });
+});
+
+describe('fetchOffer', () => {
+  it('reads the offer behind a token', async () => {
+    assert.deepEqual(await fetchOffer('https://api.test', TOKEN, answer(200, { data: VIEW })), { kind: 'found', offer: VIEW });
+  });
+  it('never sends a token that is not one', async () => {
+    let called = false;
+    const spy = (async () => {
+      called = true;
+      return new Response('{}');
+    }) as unknown as typeof fetch;
+    assert.deepEqual(await fetchOffer('https://api.test', '../x', spy), { kind: 'unknown' });
+    assert.equal(called, false);
+  });
+  it('a 404 is no such offer; anything else that fails is unavailable', async () => {
+    assert.deepEqual(await fetchOffer('https://api.test', TOKEN, answer(404, {})), { kind: 'unknown' });
+    assert.deepEqual(await fetchOffer('https://api.test', TOKEN, answer(502, {})), { kind: 'unavailable' });
+  });
+});

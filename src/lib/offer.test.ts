@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
+import { perkIcon } from './offer-icons.ts';
 import { fetchOffer, formatMoney, OFFER_TESTIMONIALS, offerPerks, PREVIEW_TOKEN, type OfferView } from './offer.ts';
 
 const VIEW: OfferView = {
@@ -83,5 +84,14 @@ describe('offerPerks', () => {
 describe('testimonials', () => {
   it('no made-up testimonial reaches a live offer', () => {
     assert.ok(OFFER_TESTIMONIALS.every((t) => !/sample/i.test(t.name)));
+  });
+});
+
+describe('perk icons', () => {
+  it('every Premium and Plus perk has its own icon', () => {
+    const premium = offerPerks('Premium').map(perkIcon);
+    assert.ok(premium.every(Boolean));
+    assert.equal(new Set(premium).size, premium.length);
+    assert.ok(offerPerks('Plus').every((p) => perkIcon(p)));
   });
 });

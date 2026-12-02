@@ -60,18 +60,18 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 				<p class="font-semibold text-ink">We could not load your offer just now.</p>
 				<p class="mt-2 text-sm text-muted">Please try again in a minute. Your code is also in the email we sent you.</p>
 			</section>
-		) : !open ? (
-			<section class="rounded-2xl bg-white px-6 py-8 text-center ring-1 ring-line">
-				<p class="text-xs font-semibold uppercase tracking-wide text-primary-crimson">Your personal offer</p>
-				<h1 class="mt-3 font-sans text-2xl font-extrabold tracking-tight text-burgundy">This offer has ended</h1>
-				<p class="mt-3 text-sm text-muted">The code worked until {offer.lastValidDay}. Buzbo stays free to use, and you can still see the plans in the app under Your membership.</p>
-			</section>
 		) : paidUntil ? (
 			<section class="mx-auto max-w-md rounded-2xl bg-white px-6 py-8 text-center ring-1 ring-line" aria-live="polite">
 				<p class="text-xs font-semibold uppercase tracking-wide text-primary-crimson">Payment received</p>
 				<h1 class="mt-3 font-sans text-2xl font-extrabold tracking-tight text-burgundy">You have {tier}</h1>
 				<p class="mt-3 text-ink">You have {tier} until {paidUntil}. Open Buzbo.</p>
 				<p class="mt-3 text-sm text-muted">Nothing renews. A receipt is on its way to your email.</p>
+			</section>
+		) : !open ? (
+			<section class="rounded-2xl bg-white px-6 py-8 text-center ring-1 ring-line">
+				<p class="text-xs font-semibold uppercase tracking-wide text-primary-crimson">Your personal offer</p>
+				<h1 class="mt-3 font-sans text-2xl font-extrabold tracking-tight text-burgundy">This offer has ended</h1>
+				<p class="mt-3 text-sm text-muted">The code worked until {offer.lastValidDay}. Buzbo stays free to use, and you can still see the plans in the app under Your membership.</p>
 			</section>
 		) : waiting ? (
 			<section class="mx-auto max-w-md rounded-2xl bg-white px-6 py-8 text-center ring-1 ring-line" aria-live="polite">
@@ -373,7 +373,7 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 				try {
 					const result = await startCheckout(form.dataset.api ?? '', form.dataset.token ?? '');
 					if (result.kind === 'refused') throw new Error(result.message);
-					if (result.kind === 'unavailable') throw new Error('Something went wrong. Nothing was charged; try again in a moment.');
+					if (result.kind === 'unavailable') throw new Error('We could not start the payment. If a payment page opened, check your email before trying again.');
 					const options = offerPaymentOptions(result.answer, `${location.origin}${location.pathname}`);
 					const { payments } = await (await loadSdk()).init({ env: String(options.env), enabledElements: ['payments'] });
 					payments.redirectToCheckout(options);

@@ -128,6 +128,18 @@ describe('startCheckout', () => {
       message: 'You already have Premium.',
     });
   });
+  it('shows buzbo-be wording on a 5xx that carries it', async () => {
+    const body = { error: { code: 'payment_processing', message: 'Your payment is still processing.' } };
+    assert.deepEqual(await startCheckout('https://api.test', TOKEN, answer(503, body)), {
+      kind: 'refused',
+      code: 'payment_processing',
+      message: 'Your payment is still processing.',
+    });
+  });
+  it('a 502 with no body is unavailable', async () => {
+    const empty = (async () => new Response('', { status: 502 })) as unknown as typeof fetch;
+    assert.deepEqual(await startCheckout('https://api.test', TOKEN, empty), { kind: 'unavailable' });
+  });
   it('an answer that is not usable is unavailable', async () => {
     assert.deepEqual(await startCheckout('https://api.test', TOKEN, answer(503, {})), { kind: 'unavailable' });
     assert.deepEqual(await startCheckout('https://api.test', TOKEN, answer(200, { data: { intent_id: 'x' } })), { kind: 'unavailable' });

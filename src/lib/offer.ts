@@ -150,12 +150,12 @@ export async function startCheckout(api: string, token: string, fetchImpl: typeo
       }
       return { kind: 'unavailable' };
     }
+    // buzbo-be's own wording wins, also on a 5xx (payment_processing is a 503).
+    if (body?.error?.code && body.error.message) {
+      return { kind: 'refused', code: body.error.code, message: body.error.message };
+    }
     if (response.status >= 400 && response.status < 500) {
-      return {
-        kind: 'refused',
-        code: body?.error?.code ?? 'refused',
-        message: body?.error?.message ?? 'Something went wrong. Nothing was charged.',
-      };
+      return { kind: 'refused', code: 'refused', message: 'We could not start the payment. Try again in a moment.' };
     }
     return { kind: 'unavailable' };
   } catch (error) {

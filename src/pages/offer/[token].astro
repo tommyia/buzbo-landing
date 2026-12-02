@@ -1,6 +1,7 @@
 ---
 import BlogLayout from '../../layouts/BlogLayout.astro';
 import { checkoutApiUrl } from '../../lib/events/paths';
+import { perkIcon } from '../../lib/offer-icons';
 import { fetchOffer, formatMoney, OFFER_TESTIMONIALS, offerPerks, PREVIEW_TOKEN, SAMPLE_TESTIMONIALS } from '../../lib/offer';
 
 export const prerender = false;
@@ -121,8 +122,21 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 						{offerPerks(tier).map((perk) => {
 							const [title, detail] = perk.split(': ');
 							return (
-								<li class="flex items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-line">
-									<span class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary-crimson text-xs font-bold text-white" aria-hidden="true">✓</span>
+								<li class="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-line transition hover:shadow-md">
+									<span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-tint text-burgundy" aria-hidden="true">
+										<svg
+											xmlns="http://www.w3.org/2000/svg"
+											width="22"
+											height="22"
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="currentColor"
+											stroke-width="2"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											set:html={perkIcon(perk) ?? '<path d="M20 6 9 17l-5-5"/>'}
+										/>
+									</span>
 									<span>
 										<span class="font-semibold text-ink">{title}</span>
 										{detail ? <span class="block text-sm text-muted">{detail}</span> : null}

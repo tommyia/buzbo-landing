@@ -1,7 +1,7 @@
 ---
 import BlogLayout from '../../layouts/BlogLayout.astro';
 import { checkoutApiUrl } from '../../lib/events/paths';
-import { fetchOffer, formatMoney } from '../../lib/offer';
+import { fetchOffer, formatMoney, offerPerks, PREVIEW_TOKEN } from '../../lib/offer';
 
 export const prerender = false;
 
@@ -13,7 +13,8 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 
 const api = checkoutApiUrl();
 const token = Astro.params.token ?? '';
-const result = api ? await fetchOffer(api, token) : ({ kind: 'unavailable' } as const);
+const preview = token === PREVIEW_TOKEN;
+const result = api || preview ? await fetchOffer(api ?? '', token) : ({ kind: 'unavailable' } as const);
 
 if (result.kind === 'unknown') {
 	return new Response(null, { status: 404, statusText: 'Not Found' });
@@ -28,7 +29,7 @@ const full = offer ? formatMoney(offer.fullPriceCents, offer.currency) : '';
 const save = offer ? formatMoney(offer.savingCents, offer.currency, { whole: true }) : '';
 const tier = offer?.tierName ?? 'Plus';
 const product = tier.startsWith('Buzbo') ? tier : `Buzbo ${tier}`;
-const open = offer?.state === 'open' && offer.code && offer.redeemUrl;
+const open = offer?.state === 'open' && offer.code && (offer.redeemUrl || preview);
 ---
 
 <BlogLayout title={`Your personal ${tier} offer`} description="Your personal Buzbo offer." titleSuffix="Buzbo" robots="noindex, nofollow" analytics={false}>
@@ -64,8 +65,7 @@ const open = offer?.state === 'open' && offer.code && offer.redeemUrl;
 				<section aria-labelledby="plus-heading" class="mt-8">
 					<h2 id="plus-heading" class="font-semibold text-ink">What you get with {tier}</h2>
 					<ul class="mt-3 list-disc space-y-1 pl-5 text-ink">
-						<li>See more people every day, beyond the free 10</li>
-						<li>Go back to someone you skipped</li>
+						{offerPerks(tier).map((perk) => <li>{perk}</li>)}
 					</ul>
 				</section>
 
@@ -73,8 +73,9 @@ const open = offer?.state === 'open' && offer.code && offer.redeemUrl;
 					<p class="text-xs font-semibold uppercase tracking-wide text-muted">Your code</p>
 					<p class="mt-2 font-mono text-2xl font-bold tracking-widest text-ink">{offer.code}</p>
 					<p class="mt-2 text-sm text-muted">Works until {offer.lastValidDay} · One-time, just for you</p>
+					{preview ? <p class="mt-3 text-xs font-semibold uppercase tracking-wide text-primary-crimson">Preview: sample data, the button goes nowhere</p> : null}
 					<a
-						href={offer.redeemUrl}
+						href={offer.redeemUrl ?? '#'}
 						data-offer-redeem
 						class="mt-5 inline-flex rounded-full bg-primary-crimson px-6 py-3 text-sm font-semibold text-white transition hover:bg-primary-crimson/90"
 					>
@@ -121,7 +122,7 @@ const open = offer?.state === 'open' && offer.code && offer.redeemUrl;
 		)}
 	</article>
 
-	{open && api ? (
+	{open && api && !preview ? (
 		<script is:inline define:vars={{ endpoint: `${api}/api/offers/page/${token}/events` }}>
 			// What the offer page tells buzbo-be (Notion, "iOS pricing fit", section 6): a view
 			// per visit, on leaving how long it was visible and how far down it got, and a tap

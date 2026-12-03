@@ -44,6 +44,16 @@ export const PAGE_SEO = {
 		description: 'Read the Buzbo Terms & Conditions for using the app, website, and related services.',
 		keywords: 'Buzbo, terms and conditions, terms of use',
 	},
+	community: {
+		title: 'Community & Safety Guidelines - Buzbo',
+		description: 'How we expect people to behave on Buzbo, and how reporting, blocking and enforcement work.',
+		keywords: 'Buzbo, community guidelines, safety, reporting, blocking',
+	},
+	eventTerms: {
+		title: 'Event Terms - Buzbo',
+		description: 'The terms for Buzbo events: tickets, refunds, transfers, conduct and photography.',
+		keywords: 'Buzbo, event terms, tickets, refunds',
+	},
 	childSafety: {
 		title: 'Child Safety Standards — Buzbo',
 		description:

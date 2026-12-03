@@ -1,0 +1,79 @@
+---
+import FaviconLinks from '../../components/FaviconLinks.astro';
+import GoogleAnalytics from '../../components/GoogleAnalytics.astro';
+import Seo from '../../components/Seo.astro';
+import { PAGE_SEO } from '../../lib/seo';
+import '../../styles/global.css';
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<FaviconLinks />
+		<GoogleAnalytics />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<Seo
+			title={PAGE_SEO.community.title}
+			description={PAGE_SEO.community.description}
+			keywords={PAGE_SEO.community.keywords}
+			robots="noindex"
+		/>
+	</head>
+	<body class="font-sans antialiased text-gray-900">
+		<main class="mx-auto max-w-xl px-5 py-8 sm:px-6 sm:py-10">
+			<h1 class="text-3xl leading-tight text-primary-crimson sm:text-4xl">Buzbo Community &amp; Safety Guidelines</h1>
+			<p class="mt-3 text-sm leading-relaxed text-gray-600">Last updated: 3 December 2026</p>
+			<p class="mt-2 text-sm leading-relaxed text-gray-600">
+				Operated by Buzbo B.V., registered in the Netherlands, KVK 42172719.
+				Contact: <a href="mailto:hello@buzbo.com" class="font-medium text-primary-crimson underline underline-offset-2">hello@buzbo.com</a>.
+			</p>
+
+			<article class="legal mt-8 space-y-8 text-base leading-relaxed text-gray-800">
+				<p class="mt-3">Buzbo is built around one simple idea: <strong>people hire people.</strong> That only works if people can trust the community. These guidelines apply to everyone using Buzbo and form part of our <a href="/app/tnc" class="font-medium text-primary-crimson underline underline-offset-2">Terms &amp; Conditions</a>. Violating them can result in content removal, warnings, suspension, or permanent termination of your account.</p>
+				<section>
+					<h2 class="text-xl leading-snug text-primary-crimson">Be real</h2>
+					<p class="mt-3">Use your real identity and provide truthful professional information. Don't impersonate someone, create a fake professional profile, misrepresent your experience, use another person's LinkedIn information without authorization, or deliberately mislead other users.</p>
+				</section>
+				<section>
+					<h2 class="text-xl leading-snug text-primary-crimson">Be respectful</h2>
+					<p class="mt-3">Buzbo is a professional environment. Don't harass, threaten, bully, discriminate against, sexually harass, or intimidate other users, repeatedly contact someone who's made clear they don't want contact, or deliberately humiliate another user.</p>
+				</section>
+				<section>
+					<h2 class="text-xl leading-snug text-primary-crimson">No spam</h2>
+					<p class="mt-3">Buzbo isn't a cold-sales database. Don't use it to mass-message users, distribute unsolicited advertising, promote unrelated services, collect contact information for external marketing, run scams, or manipulate users into financial transactions.</p>
+				</section>
+				<section>
+					<h2 class="text-xl leading-snug text-primary-crimson">Protect other people's privacy</h2>
+					<p class="mt-3">Don't publish or share another user's private information without permission, or try to collect personal information from users for purposes unrelated to a Buzbo connection.</p>
+				</section>
+				<section>
+					<h2 class="text-xl leading-snug text-primary-crimson">Genuine professional opportunities only</h2>
+					<p class="mt-3">Don't advertise fake jobs, fraudulent opportunities, illegal activities, pyramid schemes, deceptive investment opportunities, or anything designed to obtain money or personal information through deception.</p>
+				</section>
+				<section>
+					<h2 class="text-xl leading-snug text-primary-crimson">Reporting</h2>
+					<p class="mt-3">You can report a profile, message, or other content through the reporting tools in the app. When you report something, give us enough detail to understand what happened.</p>
+				</section>
+				<section>
+					<h2 class="text-xl leading-snug text-primary-crimson">Blocking</h2>
+					<p class="mt-3">You can block another user through the blocking tools in the app. A blocked user can no longer interact with you through Buzbo.</p>
+				</section>
+				<section>
+					<h2 class="text-xl leading-snug text-primary-crimson">How Buzbo responds</h2>
+					<p class="mt-3">Depending on the circumstances, we may remove content, remove a match, restrict messaging, warn a user, suspend an account, or permanently terminate an account. Serious violations may result in immediate termination.</p>
+				</section>
+				<section>
+					<h2 class="text-xl leading-snug text-primary-crimson">Appeals</h2>
+					<p class="mt-3">If we take significant enforcement action against your account, you can contact us at <a href="mailto:hello@buzbo.com" class="font-medium text-primary-crimson underline underline-offset-2">hello@buzbo.com</a> to request a review. We may not reverse a decision where doing so would create safety, legal, or security risks.</p>
+				</section>
+				<section>
+					<h2 class="text-xl leading-snug text-primary-crimson">Cooperation with authorities</h2>
+					<p class="mt-3">We may cooperate with law enforcement or other competent authorities where legally required, or where necessary to protect users or the public.</p>
+				</section>
+				<p class="border-t border-line pt-6 text-sm text-gray-600">
+					See also our <a href="/app/tnc" class="font-medium text-primary-crimson underline underline-offset-2">Terms &amp; Conditions</a>, <a href="/app/event-terms" class="font-medium text-primary-crimson underline underline-offset-2">Event Terms</a> and <a href="/app/pp" class="font-medium text-primary-crimson underline underline-offset-2">Privacy Policy</a>.
+				</p>
+			</article>
+		</main>
+	</body>
+</html>

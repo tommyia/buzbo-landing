@@ -1,0 +1,85 @@
+---
+import FaviconLinks from '../../components/FaviconLinks.astro';
+import GoogleAnalytics from '../../components/GoogleAnalytics.astro';
+import Seo from '../../components/Seo.astro';
+import { PAGE_SEO } from '../../lib/seo';
+import '../../styles/global.css';
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<FaviconLinks />
+		<GoogleAnalytics />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<Seo
+			title={PAGE_SEO.eventTerms.title}
+			description={PAGE_SEO.eventTerms.description}
+			keywords={PAGE_SEO.eventTerms.keywords}
+			robots="noindex"
+		/>
+	</head>
+	<body class="font-sans antialiased text-gray-900">
+		<main class="mx-auto max-w-xl px-5 py-8 sm:px-6 sm:py-10">
+			<h1 class="text-3xl leading-tight text-primary-crimson sm:text-4xl">Buzbo Event Terms</h1>
+			<p class="mt-3 text-sm leading-relaxed text-gray-600">Last updated: 3 December 2026</p>
+			<p class="mt-2 text-sm leading-relaxed text-gray-600">
+				Operated by Buzbo B.V., registered in the Netherlands, KVK 42172719.
+				Contact: <a href="mailto:hello@buzbo.com" class="font-medium text-primary-crimson underline underline-offset-2">hello@buzbo.com</a>.
+			</p>
+
+			<article class="legal mt-8 space-y-8 text-base leading-relaxed text-gray-800">
+				<p class="mt-3">These Event Terms apply to events organized, hosted, or promoted by Buzbo, in addition to our main <a href="/app/tnc" class="font-medium text-primary-crimson underline underline-offset-2">Terms &amp; Conditions</a>. If an event has its own terms page, that page applies to that event where it differs.</p>
+				<section>
+					<h2 class="text-xl leading-snug text-primary-crimson">1. Registration</h2>
+					<p class="mt-3">When you register for a Buzbo event, you agree to provide accurate registration information. Capacity may be limited, and registration doesn't always guarantee admission unless expressly stated.</p>
+				</section>
+				<section>
+					<h2 class="text-xl leading-snug text-primary-crimson">2. Tickets</h2>
+					<p class="mt-3">Ticket price and terms are shown when you register. Tickets are bought on buzbo.com and paid through our payment provider, Airwallex; Buzbo does not see or store your card details. See Section 5 for how ticket transfers work.</p>
+				</section>
+				<section>
+					<h2 class="text-xl leading-snug text-primary-crimson">3. Cancellation and refunds</h2>
+					<p class="mt-3">We want this to be a stress-free experience for you. You're eligible for a full refund of your ticket price if you request a cancellation at least <strong>48 hours before</strong> the event start time. Refund requests made within 48 hours of the event will not be processed.</p>
+					<p class="mt-3">To request a refund, email <a href="mailto:hello@buzbo.com" class="font-medium text-primary-crimson underline underline-offset-2">hello@buzbo.com</a> at least 48 hours before the event.</p>
+					<p class="mt-3">Nothing here removes any mandatory consumer rights you have under applicable law.</p>
+				</section>
+				<section>
+					<h2 class="text-xl leading-snug text-primary-crimson">4. Event cancellation or postponement by Buzbo</h2>
+					<p class="mt-3">In the unlikely event that we have to cancel an event due to unforeseen circumstances (for example illness or venue issues), your ticket will remain valid for a replacement date. We'll notify all ticket holders as soon as possible with the new details.</p>
+				</section>
+				<section>
+					<h2 class="text-xl leading-snug text-primary-crimson">5. Ticket transfers</h2>
+					<p class="mt-3">Can't make it after all? No problem: your ticket is fully transferable. You're welcome to give or sell it to someone else. Please let us know the name of the new attendee so we can update our guest list.</p>
+				</section>
+				<section>
+					<h2 class="text-xl leading-snug text-primary-crimson">6. Event conduct</h2>
+					<p class="mt-3">Buzbo events are professional community events. Attendees must treat others respectfully, follow venue rules and reasonable instructions from event staff, and not harass, threaten, discriminate, or engage in unlawful conduct. Buzbo may refuse admission or ask an attendee to leave where reasonably necessary for safety or community standards.</p>
+				</section>
+				<section>
+					<h2 class="text-xl leading-snug text-primary-crimson">7. Photography and video</h2>
+					<p class="mt-3">Photos and video may be taken at Buzbo events and used for marketing, social media, our website, and community communication. We'll let you know this at registration, and if you'd rather not appear in identifiable photos or video, tell us and we'll respect that.</p>
+				</section>
+				<section>
+					<h2 class="text-xl leading-snug text-primary-crimson">8. Personal connections</h2>
+					<p class="mt-3">Buzbo events are designed to facilitate professional connections, but we don't guarantee you'll meet a specific person, receive a job opportunity, obtain a client, or achieve any other professional outcome.</p>
+				</section>
+				<section>
+					<h2 class="text-xl leading-snug text-primary-crimson">9. Liability</h2>
+					<p class="mt-3">To the maximum extent permitted by law, Buzbo is not responsible for agreements, interactions, or relationships formed between attendees. Attendees remain responsible for their own decisions and conduct.</p>
+				</section>
+				<section>
+					<h2 class="text-xl leading-snug text-primary-crimson">10. Changes</h2>
+					<p class="mt-3">Buzbo may change event details (venue, schedule, speakers, or programming) where reasonably necessary, and will communicate material changes where reasonably possible.</p>
+				</section>
+				<section>
+					<h2 class="text-xl leading-snug text-primary-crimson">11. Contact</h2>
+					<p class="mt-3">Questions about an event: <a href="mailto:hello@buzbo.com" class="font-medium text-primary-crimson underline underline-offset-2">hello@buzbo.com</a></p>
+				</section>
+				<p class="border-t border-line pt-6 text-sm text-gray-600">
+					See also our <a href="/app/tnc" class="font-medium text-primary-crimson underline underline-offset-2">Terms &amp; Conditions</a>, <a href="/app/community" class="font-medium text-primary-crimson underline underline-offset-2">Community &amp; Safety Guidelines</a> and <a href="/app/pp" class="font-medium text-primary-crimson underline underline-offset-2">Privacy Policy</a>.
+				</p>
+			</article>
+		</main>
+	</body>
+</html>

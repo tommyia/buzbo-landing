@@ -17,6 +17,10 @@ export interface OfferView {
   lastValidDay: string;
   code: string | null;
   redeemUrl: string | null;
+  /** 'ios': an App Store offer code. 'web': a one-off payment on this site. */
+  platform: 'ios' | 'web';
+  /** Web only: what is paid once, in cents (price x periods). */
+  amountCents: number | null;
 }
 
 export type OfferResult = { kind: 'found'; offer: OfferView } | { kind: 'unknown' } | { kind: 'unavailable' };
@@ -43,6 +47,8 @@ export const PREVIEW_OFFER: OfferView = {
   lastValidDay: '1 January 2027',
   code: 'SAMPLECODE',
   redeemUrl: null,
+  platform: 'ios',
+  amountCents: null,
 };
 
 export async function fetchOffer(api: string, token: string, fetchImpl: typeof fetch = fetch): Promise<OfferResult> {
@@ -110,3 +116,106 @@ export const SAMPLE_TESTIMONIALS: Testimonial[] = [
   { quote: 'Travel mode lined up three coffees before I even landed in Amsterdam.', name: 'Sample member', role: 'Product designer', city: 'Utrecht' },
   { quote: 'Seeing who wants to connect saves me so much time.', name: 'Sample member', role: 'Recruiter', city: 'The Hague' },
 ];
+
+/** What buzbo-be hands to Airwallex's hosted payment page. */
+export interface CheckoutAnswer {
+  intent_id: string;
+  client_secret: string;
+  currency: string;
+  env: string;
+}
+
+export type CheckoutResult =
+  | { kind: 'ok'; answer: CheckoutAnswer }
+  | { kind: 'refused'; code: string; message: string }
+  | { kind: 'unavailable' };
+
+/** Asks buzbo-be to open the payment, with the buyer's consent (the box was ticked). */
+export async function startCheckout(api: string, token: string, fetchImpl: typeof fetch = fetch): Promise<CheckoutResult> {
+  if (!OFFER_TOKEN.test(token)) return { kind: 'refused', code: 'unknown', message: 'This offer could not be found.' };
+  try {
+    const response = await fetchImpl(`${api}/api/offers/page/${token}/checkout`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ consent: true }),
+    });
+    const body = (await response.json().catch(() => null)) as {
+      data?: Partial<CheckoutAnswer> | null;
+      error?: { code?: string; message?: string } | null;
+    } | null;
+    if (response.ok) {
+      const d = body?.data;
+      if (d?.intent_id && d.client_secret && d.currency && d.env) {
+        return { kind: 'ok', answer: { intent_id: d.intent_id, client_secret: d.client_secret, currency: d.currency, env: d.env } };
+      }
+      return { kind: 'unavailable' };
+    }
+    // buzbo-be's own wording wins, also on a 5xx (payment_processing is a 503).
+    if (body?.error?.code && body.error.message) {
+      return { kind: 'refused', code: body.error.code, message: body.error.message };
+    }
+    if (response.status >= 400 && response.status < 500) {
+      return { kind: 'refused', code: 'refused', message: 'We could not start the payment. Try again in a moment.' };
+    }
+    return { kind: 'unavailable' };
+  } catch (error) {
+    console.error('offer: could not start checkout', error);
+    return { kind: 'unavailable' };
+  }
+}
+
+export type PaymentResult =
+  | { kind: 'paid'; grantedUntil: string }
+  | { kind: 'pending' | 'failed' | 'refunded' | 'none' | 'unavailable' };
+
+/** The state of this offer's payment. buzbo-be also settles a pending one on this call. */
+export async function readPayment(api: string, token: string, fetchImpl: typeof fetch = fetch): Promise<PaymentResult> {
+  if (!OFFER_TOKEN.test(token)) return { kind: 'none' };
+  try {
+    const response = await fetchImpl(`${api}/api/offers/page/${token}/payment`);
+    if (response.status === 404) return { kind: 'none' };
+    if (!response.ok) return { kind: 'unavailable' };
+    const body = (await response.json()) as { data?: { status?: string; granted_until?: string | null } | null };
+    const status = body.data?.status;
+    if (status === 'paid' && body.data?.granted_until) return { kind: 'paid', grantedUntil: body.data.granted_until };
+    if (status === 'pending' || status === 'failed' || status === 'refunded') return { kind: status };
+    return { kind: 'unavailable' };
+  } catch (error) {
+    console.error('offer: could not read payment', error);
+    return { kind: 'unavailable' };
+  }
+}
+
+/** "15 March 2027" in Amsterdam time, from the instant Premium lasts to. */
+export function grantedDay(iso: string): string {
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Amsterdam' }).format(new Date(iso));
+}
+
+/** What Airwallex's hosted page needs (same shape as the tickets'), coming back to ?paid=1. */
+export function offerPaymentOptions(answer: CheckoutAnswer, here: string): Record<string, unknown> {
+  return {
+    env: answer.env,
+    mode: 'payment',
+    intent_id: answer.intent_id,
+    client_secret: answer.client_secret,
+    currency: answer.currency,
+    // No country_code: Airwallex takes the buyer's location (see events/checkout.ts).
+    successUrl: `${here}?paid=1`,
+    cancelUrl: here,
+    applePayRequestOptions: { countryCode: 'NL' },
+    googlePayRequestOptions: { countryCode: 'NL' },
+  };
+}
+
+/** The consent line stored with the payment; buzbo-be keeps this exact wording. */
+export const CONSENT_TEXT = 'I want Premium to start now and understand I lose my 14-day right to withdraw once it does.';
+
+const AFTER_END = 'Buzbo stays free to use, and you can still see the plans in the app under Your membership.';
+
+/** The ended state's note. A web buyer never had a code, so a web offer does not mention one. */
+export function offerEndedNote(isWeb: boolean, lastValidDay: string): string {
+  return isWeb ? `This offer ended on ${lastValidDay}. ${AFTER_END}` : `The code worked until ${lastValidDay}. ${AFTER_END}`;
+}
+
+/** The could-not-load state has no offer to tell web from iOS, so its note fits both. */
+export const LOAD_FAILED_NOTE = 'Please try again in a minute. Your offer link is in the email we sent you.';

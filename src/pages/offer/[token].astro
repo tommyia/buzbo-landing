@@ -2,7 +2,8 @@
 import BlogLayout from '../../layouts/BlogLayout.astro';
 import { checkoutApiUrl } from '../../lib/events/paths';
 import { CANCEL_ICON, PERSONAL_ICON, perkIcon } from '../../lib/offer-icons';
-import { fetchOffer, formatMoney, OFFER_TESTIMONIALS, offerPerks, PREVIEW_TOKEN, SAMPLE_TESTIMONIALS } from '../../lib/offer';
+import { CONSENT_TEXT, fetchOffer, formatMoney, grantedDay, LOAD_FAILED_NOTE, OFFER_TESTIMONIALS, offerEndedNote, offerPerks, PREVIEW_TOKEN, readPayment, SAMPLE_TESTIMONIALS } from '../../lib/offer';
+import { nextRefresh } from '../../lib/events/order';
 
 export const prerender = false;
 
@@ -30,7 +31,20 @@ const full = offer ? formatMoney(offer.fullPriceCents, offer.currency) : '';
 const save = offer ? formatMoney(offer.savingCents, offer.currency, { whole: true }) : '';
 const tier = offer?.tierName ?? 'Plus';
 const product = tier.startsWith('Buzbo') ? tier : `Buzbo ${tier}`;
-const open = offer?.state === 'open' && offer.code && (offer.redeemUrl || preview);
+const isWeb = offer?.platform === 'web';
+const open = offer?.state === 'open' && (isWeb || (offer.code && (offer.redeemUrl || preview)));
+// Web: one payment for all the periods, nothing renews.
+const total = offer && isWeb ? formatMoney(offer.amountCents ?? offer.offerPriceCents * offer.periods, offer.currency) : '';
+
+// Back from Airwallex (?paid=1): ask buzbo-be, which also settles a payment still pending.
+const returned = isWeb && !preview && Astro.url.searchParams.get('paid') === '1';
+const payment = returned && api ? await readPayment(api, token) : null;
+const attempt = Number(Astro.url.searchParams.get('n') ?? '0');
+const waiting = payment !== null && (payment.kind === 'pending' || payment.kind === 'unavailable');
+const refreshTo = waiting ? nextRefresh(attempt) : null;
+const paidUntil = payment?.kind === 'paid' ? grantedDay(payment.grantedUntil) : null;
+const payFailed = payment !== null && (payment.kind === 'failed' || payment.kind === 'none');
+const showCard = !paidUntil && !waiting;
 // Real testimonials only on a live offer; the preview shows labelled samples.
 const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 ---
@@ -38,18 +52,40 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 <BlogLayout title={`Your personal ${tier} offer`} description="Your personal Buzbo offer." titleSuffix="Buzbo" robots="noindex, nofollow" analytics={false}>
 	<Fragment slot="head">
 		<meta name="referrer" content="no-referrer" />
+		{refreshTo !== null ? <meta http-equiv="refresh" content={`3;url=?paid=1&n=${refreshTo}`} /> : null}
 	</Fragment>
 	<article class="mx-auto max-w-4xl px-6 pt-36 pb-20 lg:pt-44">
 		{!offer ? (
 			<section class="rounded-2xl bg-white px-6 py-8 text-center ring-1 ring-line" aria-live="polite">
 				<p class="font-semibold text-ink">We could not load your offer just now.</p>
-				<p class="mt-2 text-sm text-muted">Please try again in a minute. Your code is also in the email we sent you.</p>
+				<p class="mt-2 text-sm text-muted">{LOAD_FAILED_NOTE}</p>
+			</section>
+		) : paidUntil ? (
+			<section class="mx-auto max-w-md rounded-2xl bg-white px-6 py-8 text-center ring-1 ring-line" aria-live="polite">
+				<p class="text-xs font-semibold uppercase tracking-wide text-primary-crimson">Payment received</p>
+				<h1 class="mt-3 font-sans text-2xl font-extrabold tracking-tight text-burgundy">You have {tier}</h1>
+				<p class="mt-3 text-ink">You have {tier} until {paidUntil}. Open Buzbo.</p>
+				<p class="mt-3 text-sm text-muted">Nothing renews. A receipt is on its way to your email.</p>
 			</section>
 		) : !open ? (
 			<section class="rounded-2xl bg-white px-6 py-8 text-center ring-1 ring-line">
 				<p class="text-xs font-semibold uppercase tracking-wide text-primary-crimson">Your personal offer</p>
 				<h1 class="mt-3 font-sans text-2xl font-extrabold tracking-tight text-burgundy">This offer has ended</h1>
-				<p class="mt-3 text-sm text-muted">The code worked until {offer.lastValidDay}. Buzbo stays free to use, and you can still see the plans in the app under Your membership.</p>
+				<p class="mt-3 text-sm text-muted">{offerEndedNote(isWeb, offer.lastValidDay)}</p>
+			</section>
+		) : waiting ? (
+			<section class="mx-auto max-w-md rounded-2xl bg-white px-6 py-8 text-center ring-1 ring-line" aria-live="polite">
+				{refreshTo !== null ? (
+					<>
+						<p class="font-semibold text-ink">We are checking your payment…</p>
+						<p class="mt-2 text-sm text-muted">This page refreshes by itself. If you paid, {tier} will switch on in a moment.</p>
+					</>
+				) : (
+					<>
+						<p class="font-semibold text-ink">We have not seen your payment yet</p>
+						<p class="mt-2 text-sm text-muted">If you paid, there is nothing to do: {tier} switches on as soon as the bank confirms. You can <a class="font-semibold text-primary-crimson underline" href="?paid=1">check again</a>, or write to hello@buzbo.com.</p>
+					</>
+				)}
 			</section>
 		) : (
 			<>
@@ -60,10 +96,10 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 					<h1 class="mt-3 font-sans text-3xl font-extrabold tracking-tight text-burgundy sm:text-4xl">
 						{offer.firstName ? `${offer.firstName}, get ${product} for less` : `Get ${product} for less`}
 					</h1>
-					<p class="mx-auto mt-3 max-w-lg text-ink">Everything Buzbo has, for {promo} a {per} for your first {lasts}.</p>
-					<p class="mt-4 inline-flex items-center gap-2 rounded-full bg-beige px-4 py-1.5 text-sm font-semibold text-burgundy">
+					<p class="mx-auto mt-3 max-w-lg text-ink">{isWeb ? `Everything Buzbo has, for ${promo} a ${per}, paid once for ${lasts}.` : `Everything Buzbo has, for ${promo} a ${per} for your first ${lasts}.`}</p>
+					{isWeb ? null : <p class="mt-4 inline-flex items-center gap-2 rounded-full bg-beige px-4 py-1.5 text-sm font-semibold text-burgundy">
 						Code {offer.code} applied for {offer.percentOff}% off
-					</p>
+					</p>}
 				</header>
 
 				{/* The one plan on offer: struck price, the discount and code, the price, the saving, the button. */}
@@ -74,10 +110,36 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 						<span class="rounded-full bg-primary-crimson px-2.5 py-0.5 text-xs font-bold text-white">-{offer.percentOff}%</span>
 					</div>
 					<p class="mt-2 text-5xl font-extrabold tracking-tight text-burgundy">{promo}<span class="text-lg font-semibold text-muted"> / {per}</span></p>
-					<p class="mt-2 text-sm text-muted">For your first {lasts}, then {full} a {per}</p>
-					<p class="mt-3 text-base"><strong class="font-bold text-ink">Save {save} over {lasts}</strong></p>
+					{isWeb ? (
+						<p class="mt-2 text-sm text-muted">{total} once for {lasts} · no renewal</p>
+					) : (
+						<p class="mt-2 text-sm text-muted">For your first {lasts}, then {full} a {per}</p>
+					)}
+					<p class="mt-3 text-base"><strong class="font-bold text-ink">{isWeb ? `Save ${save}` : `Save ${save} over ${lasts}`}</strong></p>
 
-					<div class="mt-6 rounded-2xl border-2 border-dashed border-line px-4 py-4">
+					{isWeb ? (
+						<form data-pay-form data-api={api ?? ''} data-token={token} class="mt-6 text-left">
+							{payFailed ? <p class="mb-4 rounded-xl bg-beige px-4 py-3 text-center text-sm font-semibold text-burgundy" role="status">The payment did not go through. Nothing was charged. You can try again.</p> : null}
+							<label class="flex items-start gap-3 text-sm text-ink">
+								<input type="checkbox" data-pay-consent class="mt-1 h-4 w-4 shrink-0 accent-burgundy" />
+								<span>{CONSENT_TEXT}</span>
+							</label>
+							<button
+								type="submit"
+								data-pay-button
+								data-offer-redeem
+								disabled
+								class="mt-5 flex w-full justify-center rounded-full bg-primary-crimson px-6 py-3.5 text-base font-semibold text-white transition hover:bg-primary-crimson/90 disabled:cursor-not-allowed disabled:opacity-50"
+							>
+								Pay {total}
+							</button>
+							<p data-pay-error hidden class="mt-3 text-center text-sm font-semibold text-primary-crimson" role="alert"></p>
+							<p class="mt-3 text-center text-sm italic text-muted">Offer ends {offer.lastValidDay}</p>
+							<p class="mt-4 text-center text-xs text-muted">You pay on Airwallex's secure page. Card details never touch Buzbo.</p>
+						</form>
+					) : null}
+
+					{isWeb ? null : <div class="mt-6 rounded-2xl border-2 border-dashed border-line px-4 py-4">
 						<p class="text-xs font-semibold uppercase tracking-wide text-muted">Your code</p>
 						<div class="mt-1 flex items-center justify-center gap-3">
 							<p class="font-mono text-2xl font-bold tracking-widest text-ink" data-offer-code>{offer.code}</p>
@@ -90,22 +152,22 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 								Copy
 							</button>
 						</div>
-					</div>
+					</div>}
 
-					{preview ? <p class="mt-4 text-xs font-semibold uppercase tracking-wide text-primary-crimson">Preview: sample data, the button goes nowhere</p> : null}
-					<a
+					{isWeb ? null : preview ? <p class="mt-4 text-xs font-semibold uppercase tracking-wide text-primary-crimson">Preview: sample data, the button goes nowhere</p> : null}
+					{isWeb ? null : <a
 						href={offer.redeemUrl ?? '#'}
 						data-offer-redeem
 						class="mt-6 flex w-full justify-center rounded-full bg-primary-crimson px-6 py-3.5 text-base font-semibold text-white transition hover:bg-primary-crimson/90"
 					>
 						Redeem in the App Store
-					</a>
-					<p class="mt-3 text-sm italic text-muted">Offer ends {offer.lastValidDay}</p>
-					<p class="mt-4 text-xs text-muted">Button not working? In Buzbo, go to Your membership → Redeem offer code and enter {offer.code}.</p>
+					</a>}
+					{isWeb ? null : <p class="mt-3 text-sm italic text-muted">Offer ends {offer.lastValidDay}</p>}
+					{isWeb ? null : <p class="mt-4 text-xs text-muted">Button not working? In Buzbo, go to Your membership → Redeem offer code and enter {offer.code}.</p>}
 				</section>
 
 				{/* What we can promise: Apple handles cancelling; the code is theirs alone. */}
-				<section aria-label="Good to know" class="mx-auto mt-8 grid max-w-2xl gap-4 sm:grid-cols-2">
+				{!isWeb ? <section aria-label="Good to know" class="mx-auto mt-8 grid max-w-2xl gap-4 sm:grid-cols-2">
 					<div class="flex items-start gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-line">
 						<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-burgundy" aria-hidden="true" set:html={CANCEL_ICON} />
 						<div>
@@ -120,7 +182,7 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 							<p class="mt-1 text-sm text-muted">A one-time personal code, valid until {offer.lastValidDay}. {tier} starts the moment you redeem it.</p>
 						</div>
 					</div>
-				</section>
+				</section> : null}
 
 				<section aria-labelledby="perks-heading" class="mt-16">
 					<h2 id="perks-heading" class="text-center text-2xl font-extrabold tracking-tight text-burgundy">What you get with {tier}</h2>
@@ -172,7 +234,7 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 					</section>
 				) : null}
 
-				<section aria-labelledby="how-heading" class="mt-16">
+				{!isWeb ? <section aria-labelledby="how-heading" class="mt-16">
 					<h2 id="how-heading" class="text-center text-2xl font-extrabold tracking-tight text-burgundy">How it works</h2>
 					<ol class="mt-6 grid gap-4 sm:grid-cols-3">
 						<li class="rounded-2xl bg-white p-5 ring-1 ring-line">
@@ -188,11 +250,29 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 							<p class="mt-1 text-sm text-ink">Open Buzbo. {tier} is already on, no need to sign in again.</p>
 						</li>
 					</ol>
-				</section>
+				</section> : null}
 
 				<section aria-labelledby="faq-heading" class="mx-auto mt-16 max-w-2xl">
 					<h2 id="faq-heading" class="text-center text-2xl font-extrabold tracking-tight text-burgundy">Frequently asked questions</h2>
 					<dl class="mt-6 divide-y divide-line">
+						{isWeb ? (<>
+						<div class="py-4">
+							<dt class="font-semibold text-ink">Is it a subscription?</dt>
+							<dd class="mt-1 text-sm text-muted">No. You pay {total} once for {lasts} of {tier}. Nothing renews and nothing is charged later.</dd>
+						</div>
+						<div class="py-4">
+							<dt class="font-semibold text-ink">What happens after {lasts}?</dt>
+							<dd class="mt-1 text-sm text-muted">{tier} ends and Buzbo stays free to use. We will not charge you again.</dd>
+						</div>
+						<div class="py-4">
+							<dt class="font-semibold text-ink">Does it work on Android and iPhone?</dt>
+							<dd class="mt-1 text-sm text-muted">Yes. Sign in to Buzbo with the same account and {tier} is on.</dd>
+						</div>
+						<div class="py-4">
+							<dt class="font-semibold text-ink">Can I get a refund?</dt>
+							<dd class="mt-1 text-sm text-muted">{tier} starts as soon as you pay, so the 14-day right to withdraw ends then, as you agree above. If something went wrong, email hello@buzbo.com.</dd>
+						</div>
+						</>) : (<>
 						<div class="py-4">
 							<dt class="font-semibold text-ink">What happens after {lasts}?</dt>
 							<dd class="mt-1 text-sm text-muted">{tier} continues at {full} a {per}. You can cancel any time in your Apple ID settings.</dd>
@@ -209,17 +289,19 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 							<dt class="font-semibold text-ink">I'm on Android.</dt>
 							<dd class="mt-1 text-sm text-muted">This offer is for iPhone and iPad only, for now.</dd>
 						</div>
+						</>)}
 					</dl>
 				</section>
 
 				<p class="mx-auto mt-12 max-w-2xl border-t border-line pt-6 text-xs text-muted">
-					Offer for {product} on iPhone and iPad. {promo} a {per} for {lasts}, then {full} a {per}. Your subscription renews automatically unless you cancel at least 24 hours before the end of the current period. Manage or cancel any time in your Apple ID settings. Payment is charged to your Apple ID. One-time personal code, valid until {offer.lastValidDay}.
+					{isWeb ? `Offer for ${product}: ${total} paid once for ${lasts}. One-off payment, no renewal. One-time personal link, valid until ${offer.lastValidDay}.` : null}
+					{isWeb ? null : <>Offer for {product} on iPhone and iPad. {promo} a {per} for {lasts}, then {full} a {per}. Your subscription renews automatically unless you cancel at least 24 hours before the end of the current period. Manage or cancel any time in your Apple ID settings. Payment is charged to your Apple ID. One-time personal code, valid until {offer.lastValidDay}.</>}
 				</p>
 			</>
 		)}
 	</article>
 
-	{open ? (
+	{open && !isWeb ? (
 		<script is:inline>
 			// Copy the code (owner, 2026-12-02), for typing it in Your membership → Redeem offer code.
 			(function () {
@@ -247,7 +329,65 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 		</script>
 	) : null}
 
-	{open && api && !preview ? (
+	{open && isWeb && showCard ? <script>
+		// Pay: the consent box enables the button; then buzbo-be opens the payment and
+		// Airwallex's hosted page takes over. Card details never touch this site.
+		import { offerPaymentOptions, startCheckout } from '../../lib/offer';
+
+		const SDK_URL = 'https://static.airwallex.com/components/sdk/v1/index.js';
+		type Sdk = { init(o: { env: string; enabledElements: string[] }): Promise<{ payments: { redirectToCheckout(o: Record<string, unknown>): void } }> };
+		let sdk: Promise<Sdk> | null = null;
+		function loadSdk(): Promise<Sdk> {
+			sdk ??= new Promise((resolve, reject) => {
+				const script = document.createElement('script');
+				script.src = SDK_URL;
+				script.onload = () => resolve((window as unknown as { AirwallexComponentsSDK: Sdk }).AirwallexComponentsSDK);
+				script.onerror = () => {
+					sdk = null;
+					reject(new Error('The payment page could not be loaded. Check your connection and try again.'));
+				};
+				document.head.append(script);
+			});
+			return sdk;
+		}
+
+		const form = document.querySelector<HTMLFormElement>('[data-pay-form]');
+		if (form) {
+			const consent = form.querySelector<HTMLInputElement>('[data-pay-consent]')!;
+			const button = form.querySelector<HTMLButtonElement>('[data-pay-button]')!;
+			const errorBox = form.querySelector<HTMLElement>('[data-pay-error]')!;
+			const label = button.textContent ?? 'Pay';
+			consent.addEventListener('change', () => { button.disabled = !consent.checked; });
+			// Back from Airwallex restores the page as left ("One moment…"): put it back.
+			window.addEventListener('pageshow', (event) => {
+				if (!event.persisted) return;
+				button.textContent = label;
+				button.disabled = !consent.checked;
+			});
+			form.addEventListener('submit', async (event) => {
+				event.preventDefault();
+				if (!consent.checked) return;
+				errorBox.hidden = true;
+				button.disabled = true;
+				button.textContent = 'One moment…';
+				try {
+					const result = await startCheckout(form.dataset.api ?? '', form.dataset.token ?? '');
+					if (result.kind === 'refused') throw new Error(result.message);
+					if (result.kind === 'unavailable') throw new Error('We could not start the payment. If a payment page opened, check your email before trying again.');
+					const options = offerPaymentOptions(result.answer, `${location.origin}${location.pathname}`);
+					const { payments } = await (await loadSdk()).init({ env: String(options.env), enabledElements: ['payments'] });
+					payments.redirectToCheckout(options);
+				} catch (err) {
+					errorBox.textContent = err instanceof Error ? err.message : 'We could not start the payment. If a payment page opened, check your email before trying again.';
+					errorBox.hidden = false;
+					button.textContent = label;
+					button.disabled = !consent.checked;
+				}
+			});
+		}
+	</script> : null}
+
+	{open && api && !preview && showCard ? (
 		<script is:inline define:vars={{ endpoint: `${api}/api/offers/page/${token}/events` }}>
 			// What the offer page tells buzbo-be (Notion, "iOS pricing fit", section 6): a view
 			// per visit, on leaving how long it was visible and how far down it got, and a tap

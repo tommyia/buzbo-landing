@@ -130,7 +130,7 @@ export type CheckoutResult =
   | { kind: 'refused'; code: string; message: string }
   | { kind: 'unavailable' };
 
-/** Asks buzbo-be to open the payment, with the buyer's consent (the box was ticked). */
+/** Asks buzbo-be to open the payment; the consent line sits under the Pay button (owner, 2026-12-03: no checkbox). */
 export async function startCheckout(api: string, token: string, fetchImpl: typeof fetch = fetch): Promise<CheckoutResult> {
   if (!OFFER_TOKEN.test(token)) return { kind: 'refused', code: 'unknown', message: 'This offer could not be found.' };
   try {
@@ -208,7 +208,7 @@ export function offerPaymentOptions(answer: CheckoutAnswer, here: string): Recor
 }
 
 /** The consent line stored with the payment; buzbo-be keeps this exact wording. */
-export const CONSENT_TEXT = 'I want Premium to start now and understand I lose my 14-day right to withdraw once it does.';
+export const CONSENT_TEXT = 'By paying, you ask Premium to start now and give up your 14-day right to withdraw.';
 
 const AFTER_END = 'Buzbo stays free to use, and you can still see the plans in the app under Your membership.';
 

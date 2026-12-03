@@ -120,22 +120,18 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 					{isWeb ? (
 						<form data-pay-form data-api={api ?? ''} data-token={token} class="mt-6 text-left">
 							{payFailed ? <p class="mb-4 rounded-xl bg-beige px-4 py-3 text-center text-sm font-semibold text-burgundy" role="status">The payment did not go through. Nothing was charged. You can try again.</p> : null}
-							<label class="flex items-start gap-3 text-sm text-ink">
-								<input type="checkbox" data-pay-consent class="mt-1 h-4 w-4 shrink-0 accent-burgundy" />
-								<span>{CONSENT_TEXT}</span>
-							</label>
 							<button
 								type="submit"
 								data-pay-button
 								data-offer-redeem
-								disabled
-								class="mt-5 flex w-full justify-center rounded-full bg-primary-crimson px-6 py-3.5 text-base font-semibold text-white transition hover:bg-primary-crimson/90 disabled:cursor-not-allowed disabled:opacity-50"
+								class="flex w-full justify-center rounded-full bg-primary-crimson px-6 py-3.5 text-base font-semibold text-white transition hover:bg-primary-crimson/90 disabled:cursor-not-allowed disabled:opacity-50"
 							>
 								Pay {total}
 							</button>
 							<p data-pay-error hidden class="mt-3 text-center text-sm font-semibold text-primary-crimson" role="alert"></p>
 							<p class="mt-3 text-center text-sm italic text-muted">Offer ends {offer.lastValidDay}</p>
 							<p class="mt-4 text-center text-xs text-muted">You pay on Airwallex's secure page. Card details never touch Buzbo.</p>
+							<p class="mt-1 text-center text-xs text-muted">{CONSENT_TEXT}</p>
 						</form>
 					) : null}
 
@@ -270,7 +266,7 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 						</div>
 						<div class="py-4">
 							<dt class="font-semibold text-ink">Can I get a refund?</dt>
-							<dd class="mt-1 text-sm text-muted">{tier} starts as soon as you pay, so the 14-day right to withdraw ends then, as you agree above. If something went wrong, email hello@buzbo.com.</dd>
+							<dd class="mt-1 text-sm text-muted">{tier} starts as soon as you pay, so the 14-day right to withdraw ends then, as you agree when you pay. If something went wrong, email hello@buzbo.com.</dd>
 						</div>
 						</>) : (<>
 						<div class="py-4">
@@ -330,7 +326,7 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 	) : null}
 
 	{open && isWeb && showCard ? <script>
-		// Pay: the consent box enables the button; then buzbo-be opens the payment and
+		// Pay: the consent line sits under the button (no checkbox, owner 2026-12-03); buzbo-be opens the payment and
 		// Airwallex's hosted page takes over. Card details never touch this site.
 		import { offerPaymentOptions, startCheckout } from '../../lib/offer';
 
@@ -353,20 +349,17 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 
 		const form = document.querySelector<HTMLFormElement>('[data-pay-form]');
 		if (form) {
-			const consent = form.querySelector<HTMLInputElement>('[data-pay-consent]')!;
 			const button = form.querySelector<HTMLButtonElement>('[data-pay-button]')!;
 			const errorBox = form.querySelector<HTMLElement>('[data-pay-error]')!;
 			const label = button.textContent ?? 'Pay';
-			consent.addEventListener('change', () => { button.disabled = !consent.checked; });
 			// Back from Airwallex restores the page as left ("One moment…"): put it back.
 			window.addEventListener('pageshow', (event) => {
 				if (!event.persisted) return;
 				button.textContent = label;
-				button.disabled = !consent.checked;
+				button.disabled = false;
 			});
 			form.addEventListener('submit', async (event) => {
 				event.preventDefault();
-				if (!consent.checked) return;
 				errorBox.hidden = true;
 				button.disabled = true;
 				button.textContent = 'One moment…';
@@ -381,7 +374,7 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 					errorBox.textContent = err instanceof Error ? err.message : 'We could not start the payment. If a payment page opened, check your email before trying again.';
 					errorBox.hidden = false;
 					button.textContent = label;
-					button.disabled = !consent.checked;
+					button.disabled = false;
 				}
 			});
 		}

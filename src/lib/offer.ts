@@ -207,8 +207,8 @@ export function offerPaymentOptions(answer: CheckoutAnswer, here: string): Recor
   };
 }
 
-/** The consent line stored with the payment; buzbo-be keeps this exact wording. */
-export const CONSENT_TEXT = 'By paying, you start Premium now and waive the 14-day withdrawal right.';
+/** The consent line stored with the payment; buzbo-be keeps this exact wording. The page shows it with the Terms linked. */
+export const CONSENT_TEXT = 'By paying, you agree to our Terms & Conditions (buzbo.com/app/tnc).';
 
 const AFTER_END = 'Buzbo stays free to use, and you can still see the plans in the app under Your membership.';
 

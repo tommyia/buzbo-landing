@@ -2,7 +2,7 @@
 import BlogLayout from '../../layouts/BlogLayout.astro';
 import { checkoutApiUrl } from '../../lib/events/paths';
 import { CANCEL_ICON, PERSONAL_ICON, perkIcon } from '../../lib/offer-icons';
-import { CONSENT_TEXT, fetchOffer, formatMoney, grantedDay, LOAD_FAILED_NOTE, OFFER_TESTIMONIALS, offerEndedNote, offerPerks, PREVIEW_TOKEN, readPayment, SAMPLE_TESTIMONIALS } from '../../lib/offer';
+import { fetchOffer, formatMoney, grantedDay, LOAD_FAILED_NOTE, OFFER_TESTIMONIALS, offerEndedNote, offerPerks, PREVIEW_TOKEN, readPayment, SAMPLE_TESTIMONIALS } from '../../lib/offer';
 import { nextRefresh } from '../../lib/events/order';
 
 export const prerender = false;
@@ -131,7 +131,7 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 							<p data-pay-error hidden class="mt-3 text-center text-sm font-semibold text-primary-crimson" role="alert"></p>
 							<p class="mt-3 text-center text-sm italic text-muted">Offer ends {offer.lastValidDay}</p>
 							<p class="mt-4 text-center text-xs text-muted">You pay on Airwallex's secure page. Card details never touch Buzbo.</p>
-							<p class="mt-1 text-center text-xs text-muted">{CONSENT_TEXT}</p>
+							<p class="mt-1 text-center text-xs text-muted">By paying, you agree to our <a href="/app/tnc" target="_blank" rel="noopener" class="underline underline-offset-2">Terms &amp; Conditions</a>.</p>
 						</form>
 					) : null}
 

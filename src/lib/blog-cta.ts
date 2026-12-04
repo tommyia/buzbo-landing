@@ -26,8 +26,8 @@ export const CTA_DEFAULT = {
 };
 
 const SITE = 'https://www.buzbo.com';
-const APP_STORE_ID = '6791552258';
-const PLAY_PACKAGE = 'com.buzbo.app';
+export const APP_STORE_ID = '6791552258';
+export const PLAY_PACKAGE = 'com.buzbo.app';
 /**
  * App Store Connect's provider token (App Analytics > Campaigns > Generate link). Without
  * it Apple ignores the campaign token, so installs per article stay blank there; the

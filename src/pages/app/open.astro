@@ -1,0 +1,66 @@
+---
+import FaviconLinks from '../../components/FaviconLinks.astro';
+import Seo from '../../components/Seo.astro';
+import { deviceOf } from '../../lib/go';
+import { APP_SCHEME_URL, openAppStores } from '../../lib/open-app';
+import '../../styles/global.css';
+
+// The "Open Buzbo" button in emails: try the app, else the store (src/lib/open-app.ts).
+export const prerender = false;
+
+const device = deviceOf(Astro.request.headers.get('user-agent') ?? '');
+const stores = openAppStores(device, Astro.url.searchParams.get('from'));
+const phone = stores.fallback !== null;
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<FaviconLinks />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<Seo title="Open Buzbo" description="Open the Buzbo app on your phone." robots="noindex" />
+	</head>
+	<body class="font-sans antialiased text-gray-900">
+		<main class="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-5 py-10 text-center">
+			<h1 class="text-3xl leading-tight text-primary-crimson">Open Buzbo</h1>
+			{
+				phone ? (
+					<>
+						<p class="mt-3 text-gray-700">Opening the app. Nothing happens? Tap the button.</p>
+						<a href={APP_SCHEME_URL} class="mt-6 flex w-full justify-center rounded-full bg-primary-crimson px-6 py-3.5 text-base font-semibold text-white">
+							Open the app
+						</a>
+						<p class="mt-4 text-sm text-gray-600">
+							No app yet? <a href={stores.fallback} class="font-medium text-primary-crimson underline underline-offset-2">Get Buzbo</a>
+						</p>
+					</>
+				) : (
+					<>
+						<p class="mt-3 text-gray-700">Buzbo lives on your phone. Open it there, or get it from your store.</p>
+						<div class="mt-6 flex w-full flex-col gap-3">
+							<a href={stores.appStore} class="flex justify-center rounded-full bg-primary-crimson px-6 py-3.5 font-semibold text-white">App Store</a>
+							<a href={stores.googlePlay} class="flex justify-center rounded-full border border-primary-crimson px-6 py-3.5 font-semibold text-primary-crimson">Google Play</a>
+						</div>
+					</>
+				)
+			}
+		</main>
+		{
+			phone ? (
+				<script is:inline define:vars={{ scheme: APP_SCHEME_URL, store: stores.fallback }}>
+					// Try the app; if this page is still in front after a moment, the app is not there.
+					var left = false;
+					document.addEventListener('visibilitychange', function () {
+						if (document.hidden) left = true;
+					});
+					window.location.href = scheme;
+					setTimeout(function () {
+						if (!left && !document.hidden) window.location.href = store;
+					}, 1800);
+				</script>
+			) : null
+		}
+	</body>
+</html>

@@ -36,14 +36,16 @@ const open = offer?.state === 'open' && (isWeb || (offer.code && (offer.redeemUr
 // Web: one payment for all the periods, nothing renews.
 const total = offer && isWeb ? formatMoney(offer.amountCents ?? offer.offerPriceCents * offer.periods, offer.currency) : '';
 
-// Back from Airwallex (?paid=1): ask buzbo-be, which also settles a payment still pending.
+// Web: always ask buzbo-be where the payment stands (it also settles a pending
+// one and sends a receipt still owed), so someone who paid sees Premium, not
+// the offer again. Back from Airwallex (?paid=1) it also waits and reports a failure.
 const returned = isWeb && !preview && Astro.url.searchParams.get('paid') === '1';
-const payment = returned && api ? await readPayment(api, token) : null;
+const payment = isWeb && !preview && api ? await readPayment(api, token) : null;
 const attempt = Number(Astro.url.searchParams.get('n') ?? '0');
-const waiting = payment !== null && (payment.kind === 'pending' || payment.kind === 'unavailable');
+const waiting = returned && payment !== null && (payment.kind === 'pending' || payment.kind === 'unavailable');
 const refreshTo = waiting ? nextRefresh(attempt) : null;
 const paidUntil = payment?.kind === 'paid' ? grantedDay(payment.grantedUntil) : null;
-const payFailed = payment !== null && (payment.kind === 'failed' || payment.kind === 'none');
+const payFailed = returned && payment !== null && (payment.kind === 'failed' || payment.kind === 'none');
 const showCard = !paidUntil && !waiting;
 // Real testimonials only on a live offer; the preview shows labelled samples.
 const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;

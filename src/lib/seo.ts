@@ -1,7 +1,7 @@
 export const SITE_NAME = 'Buzbo';
 
 export const DEFAULT_KEYWORDS =
-	'Buzbo, professional networking, skills-based networking, hiring, career, CV, job search, Netherlands, waitlist, professional community';
+	'Buzbo, professional networking, skills-based networking, hiring, career, job search, Netherlands, waitlist, professional community';
 
 /** When the home page's copy last changed. Bump it with a copy change: it is the page's
  *  dateModified (JSON-LD) and its lastmod in /sitemap.xml, which search and AI crawlers

@@ -4,10 +4,9 @@
 
 The best opportunities don't get posted. They happen between people. Buzbo matches people on personality, values, drive and intent, and shows them why they match.
 
-- The Buzbo app is live in the Netherlands, on iOS and Android. It is free to start: your own profile and chat with your connections. Plus and Premium add more.
+- The Buzbo app is live in the Netherlands and London, on iOS and Android. It is free to start: your own profile and chat with your connections. Plus and Premium add more.
 - Buzbo events run in the Netherlands and in London. Before an event you fill in a short survey, Buzbo matches you with three people who fit, and their names are on your name tag.
 - Buzbo is for professionals who want to be seen for more than their job history, and for founders and managers who hire for fit.
-- The app is not yet available in London. The London waitlist hears about new London events first and is first in line when the app arrives.
 
 ## Pages
 
@@ -15,7 +14,7 @@ The best opportunities don't get posted. They happen between people. Buzbo match
 - [Events](https://buzbo.com/events): upcoming Buzbo events and tickets
 - [Blog](https://buzbo.com/blog): articles on careers, hiring and networking
 - [FAQ](https://buzbo.com/app/faq/): common questions about the Buzbo app
-- [London](https://london.buzbo.com/): Buzbo events in London and the London waitlist
+- [London](https://london.buzbo.com/): Buzbo in London: the app and London events
 
 ## Get the app
 

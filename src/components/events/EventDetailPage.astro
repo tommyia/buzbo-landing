@@ -164,6 +164,7 @@ const chip = 'flex items-center gap-3';
 											data-ticket-name={ticket.name}
 											data-ticket-label={checkoutLabel(ticket.price_cents)}
 											data-ticket-buddies={ticket.max_buddies}
+											data-ticket-code={ticket.member_code_id ? '1' : '0'}
 											aria-pressed="false"
 											class="shrink-0 rounded-full bg-burgundy px-4 py-1.5 text-sm font-semibold text-white ring-1 ring-burgundy transition hover:bg-burgundy/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy aria-pressed:bg-white aria-pressed:text-burgundy"
 										>
@@ -189,6 +190,11 @@ const chip = 'flex items-center gap-3';
 								<input id="checkout-email-confirm" name="email_confirm" type="email" required maxlength="254" autocomplete="off" class="mt-1 w-full rounded-lg border-0 bg-white px-3 py-2 text-base text-ink ring-1 ring-line focus:ring-2 focus:ring-burgundy aria-invalid:ring-2 aria-invalid:ring-primary-crimson" />
 								<p data-confirm-hint hidden class="mt-1 text-sm font-semibold"></p>
 								<p class="mt-2 text-sm text-muted">We send your ticket to <strong data-checkout-email-echo class="text-ink">this address</strong>. Check it before you continue.</p>
+								<div data-code-section hidden class="mt-4">
+									<label class="block text-sm font-semibold text-ink" for="checkout-member-code">Member code</label>
+									<input id="checkout-member-code" name="member_code" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" class="mt-1 w-full rounded-lg border-0 bg-white px-3 py-2 text-base uppercase text-ink ring-1 ring-line focus:ring-2 focus:ring-burgundy" />
+									<p class="mt-1 text-sm text-muted">This ticket is for members. Your community shares the code with you.</p>
+								</div>
 								<div data-buddy-section hidden class="mt-4">
 									<p class="text-sm font-semibold text-ink">Bring a buddy <span class="font-normal text-muted">(optional)</span></p>
 									<p data-buddy-note class="mt-1 text-sm text-muted"></p>
@@ -313,6 +319,9 @@ const chip = 'flex items-center gap-3';
 		const buddyRows = form.querySelector<HTMLElement>('[data-buddy-rows]')!;
 		const buddyAdd = form.querySelector<HTMLButtonElement>('[data-buddy-add]')!;
 		const buddyTemplate = form.querySelector<HTMLTemplateElement>('[data-buddy-template]')!;
+		const codeSection = form.querySelector<HTMLElement>('[data-code-section]')!;
+		const codeInput = form.elements.namedItem('member_code') as HTMLInputElement;
+		let needsCode = false;
 		let submitLabel = 'Continue';
 		let maxBuddies = 0;
 
@@ -382,6 +391,8 @@ const chip = 'flex items-center gap-3';
 				ticketInput.value = button.dataset.ticketId ?? '';
 				ticketName.textContent = button.dataset.ticketName ?? '';
 				setBuddyLimit(Number(button.dataset.ticketBuddies ?? '0'));
+				needsCode = button.dataset.ticketCode === '1';
+				codeSection.hidden = !needsCode;
 				submitLabel = button.dataset.ticketLabel === 'Register' ? 'Register' : 'Continue to payment';
 				currencyNote.hidden = submitLabel === 'Register';
 				submit.textContent = submitLabel;
@@ -459,6 +470,11 @@ const chip = 'flex items-center gap-3';
 			});
 			const buddyProblem = buddyRefusal(buddies, emailInput.value);
 			if (buddyProblem) return fail(buddyProblem);
+			const memberCode = needsCode ? codeInput.value.trim() : '';
+			if (needsCode && !memberCode) {
+				codeInput.focus();
+				return fail('Enter your member code.');
+			}
 
 			// Disabled before the request, so a second click cannot hold a second ticket.
 			submit.disabled = true;
@@ -472,6 +488,7 @@ const chip = 'flex items-center gap-3';
 						name: nameInput.value,
 						email: emailInput.value,
 						buddies: buddies.map(({ name, email }) => ({ name, email })),
+						...(memberCode ? { member_code: memberCode } : {}),
 					}),
 				});
 				const body = (await response.json().catch(() => null)) as {

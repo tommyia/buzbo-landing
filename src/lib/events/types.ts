@@ -18,6 +18,8 @@ export interface TicketType extends TicketPrice {
   /** How many buddies one ticket may bring at the same price. 0 is off. */
   max_buddies: number;
   position: number;
+  /** Set when the ticket is for a partner's members and needs their shared code. Never the code itself. */
+  member_code_id: string | null;
 }
 
 /** What the list at /events needs. */

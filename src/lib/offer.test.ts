@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 
 import { perkIcon } from './offer-icons.ts';
-import { fetchOffer, formatMoney, grantedDay, offerEndedNote, LOAD_FAILED_NOTE, offerPaymentOptions, readPayment, startCheckout, OFFER_TESTIMONIALS, offerPerks, PREVIEW_TOKEN, type OfferView } from './offer.ts';
+import { fetchOffer, formatMoney, grantedDay, offerEndedNote, LOAD_FAILED_NOTE, offerPaymentOptions, readPayment, startCheckout, OFFER_TESTIMONIALS, offerPerks, PREVIEW_TOKEN, PREVIEW_WEB_TOKEN, isPreviewToken, type OfferView } from './offer.ts';
 
 const VIEW: OfferView = {
   state: 'open',
@@ -65,6 +65,24 @@ describe('offer preview', () => {
     assert.equal(called, false);
     assert.equal(result.kind, 'found');
     assert.equal(result.kind === 'found' && result.offer.code, 'SAMPLECODE');
+  });
+  it('the web preview reads a sample web offer: paid once, no code, no buzbo-be', async () => {
+    let called = false;
+    const spy = (async () => {
+      called = true;
+      return new Response('{}');
+    }) as unknown as typeof fetch;
+    const result = await fetchOffer('https://api.test', PREVIEW_WEB_TOKEN, spy);
+    assert.equal(called, false);
+    assert.ok(result.kind === 'found');
+    assert.equal(result.offer.platform, 'web');
+    assert.equal(result.offer.code, null);
+    assert.equal(result.offer.amountCents, 5997);
+  });
+  it('isPreviewToken knows both preview tokens and nothing else', () => {
+    assert.equal(isPreviewToken(PREVIEW_TOKEN), true);
+    assert.equal(isPreviewToken(PREVIEW_WEB_TOKEN), true);
+    assert.equal(isPreviewToken('0123456789abcdef0123456789abcdef'), false);
   });
 });
 

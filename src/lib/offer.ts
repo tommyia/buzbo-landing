@@ -51,8 +51,24 @@ export const PREVIEW_OFFER: OfferView = {
   amountCents: null,
 };
 
+/**
+ * buzbo.com/offer/preview-web: the same sample as a web offer, paid once on
+ * Airwallex for all the periods (owner, 2026-12-18). Test sends of a web offer
+ * email link here. The Pay button does nothing.
+ */
+export const PREVIEW_WEB_TOKEN = 'preview-web';
+export const PREVIEW_WEB_OFFER: OfferView = {
+  ...PREVIEW_OFFER,
+  code: null,
+  platform: 'web',
+  amountCents: PREVIEW_OFFER.offerPriceCents * PREVIEW_OFFER.periods,
+};
+
+export const isPreviewToken = (token: string): boolean => token === PREVIEW_TOKEN || token === PREVIEW_WEB_TOKEN;
+
 export async function fetchOffer(api: string, token: string, fetchImpl: typeof fetch = fetch): Promise<OfferResult> {
   if (token === PREVIEW_TOKEN) return { kind: 'found', offer: PREVIEW_OFFER };
+  if (token === PREVIEW_WEB_TOKEN) return { kind: 'found', offer: PREVIEW_WEB_OFFER };
   if (!OFFER_TOKEN.test(token)) return { kind: 'unknown' };
   try {
     const response = await fetchImpl(`${api}/api/offers/page/${token}`);

@@ -2,7 +2,7 @@
 import BlogLayout from '../../layouts/BlogLayout.astro';
 import { checkoutApiUrl } from '../../lib/events/paths';
 import { CANCEL_ICON, PERSONAL_ICON, perkIcon } from '../../lib/offer-icons';
-import { fetchOffer, formatMoney, grantedDay, LOAD_FAILED_NOTE, OFFER_TESTIMONIALS, offerEndedNote, offerPerks, PREVIEW_TOKEN, readPayment, SAMPLE_TESTIMONIALS } from '../../lib/offer';
+import { fetchOffer, formatMoney, grantedDay, LOAD_FAILED_NOTE, OFFER_TESTIMONIALS, offerEndedNote, isPreviewToken, offerPerks, readPayment, SAMPLE_TESTIMONIALS } from '../../lib/offer';
 import { nextRefresh } from '../../lib/events/order';
 
 export const prerender = false;
@@ -15,7 +15,7 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 
 const api = checkoutApiUrl();
 const token = Astro.params.token ?? '';
-const preview = token === PREVIEW_TOKEN;
+const preview = isPreviewToken(token);
 const result = api || preview ? await fetchOffer(api ?? '', token) : ({ kind: 'unavailable' } as const);
 
 if (result.kind === 'unknown') {
@@ -126,10 +126,12 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 								type="submit"
 								data-pay-button
 								data-offer-redeem
+								disabled={preview}
 								class="flex w-full justify-center rounded-full bg-primary-crimson px-6 py-3.5 text-base font-semibold text-white transition hover:bg-primary-crimson/90 disabled:cursor-not-allowed disabled:opacity-50"
 							>
 								Pay {total}
 							</button>
+							{preview ? <p class="mt-3 text-center text-xs font-semibold uppercase tracking-wide text-primary-crimson">Preview: sample data, payment is off</p> : null}
 							<p data-pay-error hidden class="mt-3 text-center text-sm font-semibold text-primary-crimson" role="alert"></p>
 							<p class="mt-3 text-center text-sm italic text-muted">Offer ends {offer.lastValidDay}</p>
 							<p class="mt-4 text-center text-xs text-muted">You pay on Airwallex's secure page. Card details never touch Buzbo.</p>
@@ -327,7 +329,7 @@ const testimonials = preview ? SAMPLE_TESTIMONIALS : OFFER_TESTIMONIALS;
 		</script>
 	) : null}
 
-	{open && isWeb && showCard ? <script>
+	{open && isWeb && showCard && !preview ? <script>
 		// Pay: the consent line sits under the button (no checkbox, owner 2026-12-03); buzbo-be opens the payment and
 		// Airwallex's hosted page takes over. Card details never touch this site.
 		import { offerPaymentOptions, startCheckout } from '../../lib/offer';

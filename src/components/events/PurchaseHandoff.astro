@@ -1,6 +1,5 @@
 ---
 import BlogLayout from '../../layouts/BlogLayout.astro';
-import { isLondonEvent } from '../../lib/events/list-filter';
 import type { OrderView } from '../../lib/events/order';
 import type { PurchaseHandoff } from '../../lib/events/purchase';
 
@@ -21,7 +20,6 @@ const { order, handoff } = Astro.props;
 	titleSuffix="Buzbo Events"
 	robots="noindex, nofollow"
 	analytics={false}
-	site={isLondonEvent(order.event) ? 'london' : 'buzbo'}
 >
 	<Fragment slot="head">
 		<meta name="referrer" content="no-referrer" />

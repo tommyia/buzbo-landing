@@ -14,7 +14,7 @@ The best opportunities don't get posted. They happen between people. Buzbo match
 - [Events](https://buzbo.com/events): upcoming Buzbo events and tickets
 - [Blog](https://buzbo.com/blog): articles on careers, hiring and networking
 - [FAQ](https://buzbo.com/app/faq/): common questions about the Buzbo app
-- [London](https://london.buzbo.com/): Buzbo in London: the app and London events
+- [London events](https://buzbo.com/events?country=uk): upcoming Buzbo events in London
 
 ## Get the app
 

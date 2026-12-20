@@ -1,8 +1,7 @@
 // Rows of buzbo_events and buzbo_event_ticket_types, as the publishable key sees them:
 // published events only. They are authored in buzbo-event (Landing Page → Events).
 
-/** The country whose events buzbo.com lists. GB events are listed on london.buzbo.com;
- *  their detail pages and checkout still live here. */
+/** The country /events lists by default. GB events are listed at /events?country=uk. */
 export const SITE_EVENT_COUNTRY = 'NL';
 
 export interface TicketPrice {
@@ -41,7 +40,7 @@ export interface EventSummary {
 
 /** What the page at /events/<slug> needs. */
 export interface EventDetail extends Omit<EventSummary, 'ticket_types'> {
-  /** 'NL' or 'GB'. GB events are listed on london.buzbo.com. */
+  /** 'NL' or 'GB'. GB events are listed at /events?country=uk. */
   country: string;
   description_html: string | null;
   venue_address: string | null;

@@ -13,6 +13,6 @@ test('other slugs, including names on Object.prototype, are listed as usual', ()
 });
 
 test('only Buzbo x Uncommon sends people to the London waiting list', () => {
-  assert.equal(eventWaitlistUrl('buzbo-x-uncommon'), 'https://london.buzbo.com/#signup');
+  assert.equal(eventWaitlistUrl('buzbo-x-uncommon'), null);
   assert.equal(eventWaitlistUrl('juntos-offices-x-buzbo-london-networking-with-intent'), null);
 });

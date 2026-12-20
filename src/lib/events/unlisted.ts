@@ -11,13 +11,12 @@ export function unlistedEventPage(slug: string): string | null {
   return Object.hasOwn(UNLISTED_EVENT_PAGES, slug) ? UNLISTED_EVENT_PAGES[slug] : null;
 }
 
-/** Events whose guests join the London waiting list instead of downloading the app. */
-const LONDON_WAITLIST_URL = 'https://london.buzbo.com/#signup';
-const WAITLIST_EVENTS = new Set(['buzbo-x-uncommon']);
+/** Events whose guests join a waiting list instead of downloading the app. None since london.buzbo.com closed. */
+const WAITLIST_EVENTS = new Map<string, string>();
 
 /** Where this event's footer sends people instead of the app stores, or null to keep the stores. */
 export function eventWaitlistUrl(slug: string): string | null {
-  return WAITLIST_EVENTS.has(slug) ? LONDON_WAITLIST_URL : null;
+  return WAITLIST_EVENTS.get(slug) ?? null;
 }
 
 /** Leaves unlisted events out of a list of events. */
